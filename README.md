@@ -1,4 +1,15 @@
-# 👀 VRCFaceTracking
+# 👀 VRCFaceTracking 繁體中文
+
+新增功能如圖
+
+<img width="1047" height="601" alt="{ACCA4AF2-EA56-4FFE-BA6F-A1448F02FCB6}" src="https://github.com/user-attachments/assets/3de56989-a4de-4447-ba7f-68e0c3aaece1" />
+
+<img width="1052" height="609" alt="{927CF493-4B10-446F-B0FC-AC7096D3F3DE}" src="https://github.com/user-attachments/assets/6fe12270-85c8-4bb0-a76c-a0a2f243c53f" />
+
+<img width="1047" height="604" alt="{4E8C8B58-EDFE-465E-BB95-1A27EDBA4C05}" src="https://github.com/user-attachments/assets/00d1ca47-d078-4771-9817-c370f146c33e" />
+
+<img width="1036" height="605" alt="{405577D0-46D5-4926-9AC4-5B1614F9062A}" src="https://github.com/user-attachments/assets/34eb9c7e-a442-4c5e-89af-45429f814c0d" />
+
 
 Provides eye tracking and lip tracking in VRChat by providing a bridge between your tracking hardware and VRChat's OSC server.
 ## [Get started here!](https://docs.vrcft.io/docs/intro/getting-started)
