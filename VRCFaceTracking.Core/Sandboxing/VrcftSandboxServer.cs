@@ -31,7 +31,7 @@ public class VrcftSandboxServer : UdpFullDuplex
         _logger = factory.CreateLogger<VrcftSandboxServer>();
 
         Port = ( ( IPEndPoint )_receivingUdpClient.Client.LocalEndPoint ).Port;
-        _logger.LogInformation($"Starting sandbox host on port {Port}...");
+        _logger.LogInformation($"正在於連接埠 {Port} 啟動沙盒主機…");
         _isConnected = true;
     }
 
@@ -48,7 +48,7 @@ public class VrcftSandboxServer : UdpFullDuplex
                 var handshakePacket = (HandshakePacket) packet;
                 if ( handshakePacket.IsValid )
                 {
-                    _logger.LogInformation($"Received handshake from port {endpoint.Port}. Sending ACK...");
+                    _logger.LogInformation($"已從連接埠 {endpoint.Port} 收到交握，正在傳送 ACK…");
                     // Return ACK
                     SendData(in packet, in endpoint);
                     _connectedClients.Add(endpoint.Port);

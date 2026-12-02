@@ -58,7 +58,7 @@ public partial class UnifiedTrackingMutator : ObservableObject
 
     public async Task Save()
     {
-        _logger.LogDebug("Saving mutation configuration...");
+        _logger.LogDebug("正在儲存變異器設定…");
         await _localSettingsService.Save(this);
 
         // This is cringe but since the collection can change mid-save, we'll just make a quick copy of em
@@ -70,34 +70,34 @@ public partial class UnifiedTrackingMutator : ObservableObject
 
         foreach (var mutation in mutationsToSave)
         {
-            _logger.LogInformation($"Saving {mutation.Name} data.");
+            _logger.LogInformation($"正在儲存 {mutation.Name} 資料。");
             await _localSettingsService.SaveSettingAsync(mutation.Name, mutation, true);
         }
 
-        _logger.LogDebug("Mutation data saved.");
+        _logger.LogDebug("變異器資料已儲存。");
     }
 
     public void Initialize()
     {
         // Try to load config and propogate data into Unified if they exist.
-        _logger.LogDebug("Initializing mutations...");
+        _logger.LogDebug("正在初始化變異器…");
         lock (_mutationsLock)
         {
             foreach (var mutation in _mutations)
             {
-                _logger.LogInformation($"Initializing {mutation.Name}");
+                _logger.LogInformation($"正在初始化 {mutation.Name}");
                 mutation.Initialize(UnifiedTracking.Data);
             }
         }
 
-        _logger.LogDebug("Mutations initialized successfully.");
+        _logger.LogDebug("變異器初始化成功。");
     }
     
     private async void CreateMutation(TrackingMutation mutation) 
     {
         try
         {
-            _logger.LogInformation($"Loading {mutation.Name}");
+            _logger.LogInformation($"正在載入 {mutation.Name}");
 
             Type mutationType = mutation.GetType();
 
@@ -120,7 +120,7 @@ public partial class UnifiedTrackingMutator : ObservableObject
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Creating new mutation data. {ex.Message}");
+            _logger.LogError($"正在建立新的變異器資料。{ex.Message}");
             mutation.Logger = _logger;
             mutation.LocalSettingsService =  _localSettingsService;
             mutation.CreateProperties();
@@ -131,7 +131,7 @@ public partial class UnifiedTrackingMutator : ObservableObject
     public async void Load()
     {
         // Try to load config and propogate data into Unified if they exist.
-        _logger.LogDebug("Loading mutation data...");
+        _logger.LogDebug("正在載入變異器資料…");
         var mutations = TrackingMutation.GetImplementingMutations(true);
         await _localSettingsService.Load(this);
 
@@ -143,7 +143,7 @@ public partial class UnifiedTrackingMutator : ObservableObject
             }
         }
 
-        _logger.LogDebug("Mutation data loaded.");
+        _logger.LogDebug("變異器資料已載入。");
         Initialize();
     }
 }

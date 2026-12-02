@@ -19,7 +19,7 @@ public partial class ModuleProcessMain
     {
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
-            Logger.LogInformation("Received SIGTERM");
+            Logger.LogInformation("已收到 SIGTERM");
             WaitForPackets = false;
             DefModuleAssembly._updateCts?.Cancel();
             cts.Cancel();
@@ -103,7 +103,7 @@ public partial class ModuleProcessMain
         }
 
         DefModuleAssembly = new ModuleAssembly(Logger, LoggerFactory, modulePath);
-        Logger.LogInformation("Initializing {module}", Path.GetFileNameWithoutExtension(DefModuleAssembly.ModulePath));
+        Logger.LogInformation("正在初始化 {module}", Path.GetFileNameWithoutExtension(DefModuleAssembly.ModulePath));
 
         RunSandboxPumpLoop();
 
@@ -124,7 +124,7 @@ public partial class ModuleProcessMain
     {
         if (!parentPid.HasValue)
         {
-            Logger.LogWarning("No parent pid provided. Lingering process detection is limited to existing timeouts and graceful shutdown");
+            Logger.LogWarning("未提供父處理程序 PID，殘留處理程序偵測僅限於現有逾時與正常關閉機制");
             return;
         }
 

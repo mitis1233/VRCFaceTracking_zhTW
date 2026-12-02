@@ -31,7 +31,7 @@
                 </StackPanel>
             </Border>
 
-            <TextBlock FontSize="13" FontWeight="SemiBold" Opacity="0.6" Text="Modules" />
+            <TextBlock FontSize="13" FontWeight="SemiBold" Opacity="0.6" Text="模組" />
 
             <ItemsControl ItemsSource="{Binding LibManager.LoadedModulesMetadata}">
                 <ItemsControl.ItemTemplate>
@@ -81,7 +81,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <TextBlock FontSize="13" FontWeight="SemiBold" Opacity="0.6" Text="Status" Margin="0,8,0,0" />
+            <TextBlock FontSize="13" FontWeight="SemiBold" Opacity="0.6" Text="狀態" Margin="0,8,0,0" />
             <Border CornerRadius="6" BorderThickness="1" Padding="16,14" Background="{DynamicResource ControlFillColorDefaultBrush}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -96,14 +96,14 @@
                             <TextBlock FontWeight="SemiBold" FontSize="14" Text="{x:Static s:Resources.OSCStatus_Text}" />
                             <StackPanel Orientation="Horizontal" Spacing="4"
                                         IsVisible="{Binding OscTarget.IsConnected}">
-                                <TextBlock FontSize="12" Opacity="0.7" Text="Recv:" />
+                                <TextBlock FontSize="12" Opacity="0.7" Text="接收：" />
                                 <TextBlock FontSize="12" Text="{Binding OscTarget.InPort, Mode=OneWay}" />
-                                <TextBlock FontSize="12" Opacity="0.7" Text="  Send:" />
+                                <TextBlock FontSize="12" Opacity="0.7" Text="  傳送：" />
                                 <TextBlock FontSize="12" Text="{Binding OscTarget.OutPort, Mode=OneWay}" />
                                 <TextBlock FontSize="12" Opacity="0.7" Text=" @" />
                                 <TextBlock FontSize="12" Text="{Binding OscTarget.DestinationAddress, Mode=OneWay}" />
                             </StackPanel>
-                            <TextBlock FontSize="12" Opacity="0.5" Text="Not connected"
+                            <TextBlock FontSize="12" Opacity="0.5" Text="未連線"
                                        IsVisible="{Binding !OscTarget.IsConnected}" />
                         </StackPanel>
                     </StackPanel>

@@ -13,8 +13,13 @@ public partial class MulticastDnsService : ObservableObject
     private static readonly IPAddress MulticastIp = IPAddress.Parse("224.0.0.251");
     private const int MulticastPost = 5353;
     private static readonly IPEndPoint MdnsEndpointIp4 = new(MulticastIp, MulticastPost);
-    private readonly List<IPAddress> _localIpAddresses;
+    private List<IPAddress> _localIpAddresses = new();
     private readonly ILogger<MulticastDnsService> _logger;
+
+    // 列舉網路卡、綁 UDP 5353、加入多播群組都很慢（網路卡一多更明顯）。
+    // 這個服務會在 UI 建立首頁時被 DI 建構出來，所以建構子不做事，改成第一次真正要用時才啟動。
+    private readonly object _startLock = new();
+    private bool _started;
 
     private static readonly Dictionary<IPAddress, UdpClient> Senders = new();
     private static readonly Dictionary<UdpClient, CancellationToken> Receivers = new();
@@ -41,8 +46,36 @@ public partial class MulticastDnsService : ObservableObject
     public MulticastDnsService(ILogger<MulticastDnsService> logger)
     {
         _logger = logger;
+    }
 
-        _localIpAddresses = GetIpv4NetInterfaces().Select(GetIpv4Address).Where(addr => addr != null).ToList();
+    /// <summary>
+    /// 啟動多播 socket 與接收迴圈。可重複呼叫，只有第一次會真的做事。
+    /// </summary>
+    public void EnsureStarted()
+    {
+        lock (_startLock)
+        {
+            if (_started)
+            {
+                return;
+            }
+
+            _started = true;
+
+            try
+            {
+                Start();
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "無法啟動 mDNS（OSCQuery 自動偵測將無法使用）：{Message}", e.Message);
+            }
+        }
+    }
+
+    private void Start()
+    {
+        _localIpAddresses = GetIpv4NetInterfaces().Select(GetIpv4Address).Where(addr => addr != null).ToList()!;
 
         // Create listeners for all interfaces
         var cts = new CancellationTokenSource();
@@ -169,6 +202,8 @@ public partial class MulticastDnsService : ObservableObject
 
     public async void SendQuery(string labels)
     {
+        EnsureStarted();
+
         var dnsPacket = new DnsPacket();
         var dnsQuestion = new DnsQuestion(labels.Split('.').ToList(), 255, 1);
         dnsPacket.questions = new[] { dnsQuestion };
@@ -267,7 +302,7 @@ public partial class MulticastDnsService : ObservableObject
 
     public void Advertise(string serviceName, AdvertisedService advertisement)
     {
-        _logger.LogDebug($"Advertising service {serviceName} with advertisement {advertisement}");
+        _logger.LogDebug($"正在以廣告 {advertisement} 公告服務 {serviceName}");
 
         Services[serviceName] = advertisement;
     }

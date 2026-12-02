@@ -8,6 +8,7 @@
 
     <Application.Resources>
         <helpers:LogLevelBrushConverter x:Key="LogLevelBrushConverter" />
+        <helpers:InstallStateTextConverter x:Key="InstallStateTextConverter" />
 
         <helpers:MutationTypeCheckboxConverter x:Key="MutationTypeCheckboxConverter" />
         <helpers:MutationTypeSliderConverter   x:Key="MutationTypeSliderConverter" />

@@ -84,7 +84,7 @@ public sealed class SendCoordinator(ParameterSenderService sender, ILogger<SendC
             }
             catch (Exception e)
             {
-                logger.LogError(e, "OSC emit failed");
+                logger.LogError(e, "OSC 傳送失敗");
             }
             finally
             {

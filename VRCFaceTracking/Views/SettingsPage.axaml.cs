@@ -20,7 +20,7 @@ public partial class SettingsPage : UserControl
 
         // Show current version
         var version = Assembly.GetExecutingAssembly().GetName().Version;
-        VersionText.Text = $"Version {version?.ToString(3) ?? "Unknown"}";
+        VersionText.Text = $"版本 {version?.ToString(3) ?? "未知"}";
 
         var faTheme = Application.Current?.Styles.OfType<FluentAvaloniaTheme>().FirstOrDefault();
         if (faTheme != null)
@@ -44,6 +44,11 @@ public partial class SettingsPage : UserControl
             "Dark" => ThemeVariant.Dark,
             _ => ThemeVariant.Default
         };
+    }
+
+    private void ResetWindow_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        VRCFaceTracking.App.MainWindow?.ResetSize();
     }
 
     private void ForceReInit_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

@@ -124,37 +124,37 @@
     <value>VRCFaceTracking</value>
   </data>
   <data name="Shell_Main_Content" xml:space="preserve">
-    <value>Home</value>
+    <value>首頁</value>
   </data>
   <data name="ListDetails_NoSelection_Text" xml:space="preserve">
-    <value>Select an item from the list.</value>
+    <value>請從清單中選擇一個項目。</value>
   </data>
   <data name="Shell_ListDetails_Content" xml:space="preserve">
-    <value>ListDetails</value>
+    <value>清單詳細資料</value>
   </data>
   <data name="Settings_Personalization_Text" xml:space="preserve">
-    <value>Personalization</value>
+    <value>個人化</value>
   </data>
   <data name="Settings_Theme_Text" xml:space="preserve">
-    <value>Theme</value>
+    <value>佈景主題</value>
   </data>
   <data name="Settings_Theme_Light_Content" xml:space="preserve">
-    <value>Light</value>
+    <value>淺色</value>
   </data>
   <data name="Settings_Theme_Dark_Content" xml:space="preserve">
-    <value>Dark</value>
+    <value>深色</value>
   </data>
   <data name="Settings_Theme_Default_Content" xml:space="preserve">
-    <value>Default</value>
+    <value>預設</value>
   </data>
   <data name="Settings_About_Text" xml:space="preserve">
-    <value>VRChat OSC App to allow AV3 Avatars to interact with eye and lip tracking runtimes</value>
+    <value>讓 AV3 虛擬化身能與眼球及嘴唇追蹤執行環境互動的 VRChat OSC 應用程式</value>
   </data>
   <data name="Settings_AboutDescription_Text" xml:space="preserve">
-    <value>VRChat OSC App to allow AV3 Avatars to interact with eye and lip tracking runtimes</value>
+    <value>讓 AV3 虛擬化身能與眼球及嘴唇追蹤執行環境互動的 VRChat OSC 應用程式</value>
   </data>
   <data name="SettingsPage_PrivacyTermsLink_Content" xml:space="preserve">
-    <value>Privacy Statement</value>
+    <value>隱私權聲明</value>
   </data>
   <data name="SettingsPage_PrivacyTermsLink_NavigateUri" xml:space="preserve">
     <value>https://github.com/benaclejames/VRCFaceTracking</value>
@@ -163,263 +163,263 @@
     <value>&lt;toast launch="action=ToastClick"&gt;
   &lt;visual&gt;
     &lt;binding template="ToastGeneric"&gt;
-      &lt;text&gt;App Notification&lt;/text&gt;
+      &lt;text&gt;應用程式通知&lt;/text&gt;
       &lt;text&gt;&lt;/text&gt;
       &lt;image placement="appLogoOverride" hint-crop="circle" src="{0}Assets/WindowIcon.ico"/&gt;
     &lt;/binding&gt;
   &lt;/visual&gt;
   &lt;actions&gt;
-    &lt;action content="Settings" arguments="action=Settings"/&gt;
+    &lt;action content="設定" arguments="action=Settings"/&gt;
   &lt;/actions&gt;
 &lt;/toast&gt;</value>
   </data>
   <data name="Shell_Output_Content" xml:space="preserve">
-    <value>Output</value>
+    <value>輸出</value>
   </data>
   <data name="Shell_Parameters_Content" xml:space="preserve">
-    <value>Parameters</value>
+    <value>參數</value>
   </data>
   <data name="ModuleRegistry_NoSelection_Text" xml:space="preserve">
-    <value>Select an item from the list.</value>
+    <value>請從清單中選擇一個項目。</value>
   </data>
   <data name="Shell_ModuleRegistry_Content" xml:space="preserve">
-    <value>Module Registry</value>
+    <value>模組庫</value>
   </data>
   <data name="Shell_ModuleConfig_Content" xml:space="preserve">
-    <value>Module Configuration</value>
+    <value>模組設定</value>
   </data>
   <data name="About_Text" xml:space="preserve">
-    <value>About</value>
+    <value>關於</value>
   </data>
   <data name="Appearance_Text" xml:space="preserve">
-    <value>Appearance</value>
+    <value>外觀</value>
   </data>
   <data name="Author_Text" xml:space="preserve">
-    <value>Author</value>
+    <value>作者</value>
   </data>
   <data name="AvatarStatus_Text" xml:space="preserve">
-    <value>Avatar Status</value>
+    <value>虛擬化身狀態</value>
   </data>
   <data name="LocalTestAvatar_Text" xml:space="preserve">
-    <value>Local Test Avatar Detected</value>
+    <value>偵測到本機測試虛擬化身</value>
   </data>
   <data name="LocalTestAvatarTooltip_Content" xml:space="preserve">
-    <value>Local Test Avatars are not supported and will cause issues</value>
+    <value>不支援本機測試虛擬化身，使用時會發生問題</value>
   </data>
   <data name="Copyright_Description" xml:space="preserve">
-    <value>© 2023 VRCFaceTracking. All rights reserved.</value>
+    <value>© 2023 VRCFaceTracking. 保留所有權利。</value>
   </data>
   <data name="Credits_Description" xml:space="preserve">
-    <value>The nerds who made this all possible &lt;3</value>
+    <value>讓這一切成為可能的技術宅們 &lt;3</value>
   </data>
   <data name="Dependencies_Header" xml:space="preserve">
-    <value>Dependencies &amp; references</value>
+    <value>相依套件與參考資料</value>
   </data>
   <data name="Description_Text" xml:space="preserve">
-    <value>Description</value>
+    <value>描述</value>
   </data>
   <data name="Disclaimer_Header" xml:space="preserve">
-    <value>THIS CODE AND INFORMATION IS PROVIDED ‘AS IS’ WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY AND/OR FITNESS FOR A PARTICULAR PURPOSE.</value>
+    <value>本程式碼及資訊「依現狀」提供，不附帶任何明示或默示之保證，包括但不限於對適銷性及／或特定用途適用性之默示保證。</value>
   </data>
   <data name="Downloads_Text" xml:space="preserve">
-    <value>Downloads</value>
+    <value>下載次數</value>
   </data>
   <data name="EyeTrackingActive_Text" xml:space="preserve">
-    <value>Eye Tracking Active</value>
+    <value>眼球追蹤已啟用</value>
   </data>
   <data name="FaceTrackingActive_Text" xml:space="preserve">
-    <value>Face Tracking Active</value>
+    <value>臉部追蹤已啟用</value>
   </data>
   <data name="EyeTrackingInactive_Text" xml:space="preserve">
-    <value>Eye Tracking Inactive</value>
+    <value>眼球追蹤未啟用</value>
   </data>
   <data name="FaceTrackingInactive_Text" xml:space="preserve">
-    <value>Face Tracking Inactive</value>
+    <value>臉部追蹤未啟用</value>
   </data>
   <data name="BugRequestCard_Header" xml:space="preserve">
-    <value>File a bug report</value>
+    <value>提交錯誤回報</value>
   </data>
   <data name="PrivacyPolicyCard_Header" xml:space="preserve">
-    <value>Privacy Policy</value>
+    <value>隱私權政策</value>
   </data>
   <data name="LastUpdated_Text" xml:space="preserve">
-    <value>Last Updated</value>
+    <value>最後更新</value>
   </data>
   <data name="LegacyParameters_Text" xml:space="preserve">
-    <value>Legacy Parameters</value>
+    <value>舊版參數</value>
   </data>
   <data name="Listening_on_Port_Text" xml:space="preserve">
-    <value>Listening on Port:</value>
+    <value>監聽連接埠：</value>
   </data>
   <data name="ModulePage_Text" xml:space="preserve">
-    <value>Module Page</value>
+    <value>模組頁面</value>
   </data>
   <data name="msIncoming_Text" xml:space="preserve">
-    <value>msgs/sec Incoming</value>
+    <value>訊息／秒（接收）</value>
   </data>
   <data name="msOutgoing_Text" xml:space="preserve">
-    <value>msgs/sec Outgoing</value>
+    <value>訊息／秒（傳送）</value>
   </data>
   <data name="no_modules_installed_warning_Title" xml:space="preserve">
-    <value>No Modules Installed</value>
+    <value>尚未安裝任何模組</value>
   </data>
   <data name="no_modules_installed_warning_ButtonText" xml:space="preserve">
-    <value>Install some from here!</value>
+    <value>前往這裡安裝！</value>
   </data>
   <data name="osc_was_disabled_warning_Title" xml:space="preserve">
-    <value>OSC Settings Modified</value>
+    <value>OSC 設定已被修改</value>
   </data>
   <data name="osc_was_disabled_warning_Description" xml:space="preserve">
-    <value>We noticed your OSC was turned off in VRChat, we've just enabled it for you. If the game was open when this happened, you may need to manually enable it from your raidal menu. If not, you should be good to go!</value>
+    <value>我們偵測到您在 VRChat 中關閉了 OSC，已為您重新啟用。若當時遊戲正在執行，您可能需要從輪盤選單手動啟用；若遊戲未開啟，應該就可以直接使用了！</value>
   </data>
   <data name="OSCStatus_Text" xml:space="preserve">
-    <value>OSC Status</value>
+    <value>OSC 狀態</value>
   </data>
   <data name="NativeFaceTracking_Text" xml:space="preserve">
-    <value>Native VRC Face Tracking</value>
+    <value>VRC 原生臉部追蹤</value>
   </data>
   <data name="Parameters_Text" xml:space="preserve">
-    <value>Parameters</value>
+    <value>參數</value>
   </data>
   <data name="Rating_Text" xml:space="preserve">
-    <value>Rating</value>
+    <value>評分</value>
   </data>
   <data name="ThemeSettings_Header" xml:space="preserve">
-    <value>App theme</value>
+    <value>應用程式主題</value>
   </data>
   <data name="ThemeSettings_Description" xml:space="preserve">
-    <value>Select which app theme to display</value>
+    <value>選擇要顯示的應用程式主題</value>
   </data>
   <data name="Sending_on_Port_Text" xml:space="preserve">
-    <value>Sending on Port:</value>
+    <value>傳送連接埠：</value>
   </data>
   <data name="ToggleTracking_Content" xml:space="preserve">
-    <value>Toggle Tracking</value>
+    <value>切換追蹤</value>
   </data>
   <data name="CloneRepoCard_Header" xml:space="preserve">
-    <value>To clone this repository</value>
+    <value>複製此儲存庫</value>
   </data>
   <data name="OpenLocalStorageCard_Header" xml:space="preserve">
-    <value>Open Local Storage</value>
+    <value>開啟本機儲存空間</value>
   </data>
   <data name="UsageInstructions_Text" xml:space="preserve">
-    <value>Usage Instructions</value>
+    <value>使用說明</value>
   </data>
   <data name="Version_Text" xml:space="preserve">
-    <value>Version</value>
+    <value>版本</value>
   </data>
   <data name="OscSettings_Header" xml:space="preserve">
-    <value>OSC Address</value>
+    <value>OSC 位址</value>
   </data>
   <data name="OscSettings_Description" xml:space="preserve">
-    <value>Where should OSC Data be sent?</value>
+    <value>OSC 資料要傳送到哪裡？</value>
   </data>
   <data name="no_modules_installed_warning_Description" xml:space="preserve">
-    <value>You appear to have no modules installed.</value>
+    <value>您似乎尚未安裝任何模組。</value>
   </data>
   <data name="CalibrationSettings_Header" xml:space="preserve">
-    <value>Calibration Settings</value>
+    <value>校正設定</value>
   </data>
   <data name="CalibrationSettings_Description" xml:space="preserve">
-    <value>Tweak tracking data to your heart's content</value>
+    <value>隨心所欲地微調追蹤資料</value>
   </data>
   <data name="RiskySettings_Header" xml:space="preserve">
-    <value>Risky Settings</value>
+    <value>高風險設定</value>
   </data>
   <data name="RiskySettings_Description" xml:space="preserve">
-    <value>Danger, danger. High voltage..</value>
+    <value>危險，危險。高壓電……</value>
   </data>
   <data name="AutoStartSettings_Header" xml:space="preserve">
-    <value>Auto Start</value>
+    <value>自動啟動</value>
   </data>
   <data name="AutoStartSettings_Description" xml:space="preserve">
-    <value>Auto Start when SteamVR is launched</value>
+    <value>啟動 SteamVR 時自動啟動</value>
   </data>
   <data name="CalibrationEnabledToggle_Header" xml:space="preserve">
-    <value>Calibration Enabled</value>
+    <value>啟用校正</value>
   </data>
   <data name="CalibrationEnabledToggle_Description" xml:space="preserve">
-    <value>Toggles whether or not calibration is enabled</value>
+    <value>切換是否啟用校正</value>
   </data>
   <data name="ContCalibrationToggle_Header" xml:space="preserve">
-    <value>Continuous Calibration</value>
+    <value>持續校正</value>
   </data>
   <data name="ContCalibrationToggle_Description" xml:space="preserve">
-    <value>Slowly calibrates to your facial expressions over time</value>
+    <value>隨時間慢慢校正至您的臉部表情</value>
   </data>
   <data name="TrackingCalibrateButton_Header" xml:space="preserve">
-    <value>Calibrate</value>
+    <value>校正</value>
   </data>
   <data name="TrackingCalibrateButton_Description" xml:space="preserve">
-    <value>Heighten the influence your expressions make on calibration temporarily</value>
+    <value>暫時提高您的表情對校正的影響程度</value>
   </data>
   <data name="CalibrationInfluenceSlider_Header" xml:space="preserve">
-    <value>Calibration Influence</value>
+    <value>校正影響力</value>
   </data>
   <data name="CalibrationInfluenceSlider_Description" xml:space="preserve">
-    <value>Controls how much of an influence your facial expressions have on overall calibration over time</value>
+    <value>控制您的臉部表情隨時間對整體校正的影響程度</value>
   </data>
   <data name="CalibrateButton_Content" xml:space="preserve">
-    <value>Calibrate</value>
+    <value>校正</value>
   </data>
   <data name="ForceReInitButton_Description" xml:space="preserve">
-    <value>Force VRCFT to unload and reinitialize all modules</value>
+    <value>強制 VRCFT 卸載並重新初始化所有模組</value>
   </data>
   <data name="ForceReInitButton_Header" xml:space="preserve">
-    <value>Force Re-Initialize</value>
+    <value>強制重新初始化</value>
   </data>
   <data name="ForceRelevancyToggle_Description" xml:space="preserve">
-    <value>Forces sending of all parameters every frame by forcing relevancy</value>
+    <value>透過強制相關性，讓每一幀都傳送所有參數</value>
   </data>
   <data name="ForceRelevancyToggle_Header" xml:space="preserve">
-    <value>Force Relevancy</value>
+    <value>強制相關性</value>
   </data>
   <data name="ReInitButton_Content" xml:space="preserve">
-    <value>Re-Initialize</value>
+    <value>重新初始化</value>
   </data>
   <data name="ResetAvatarConfButton_Description" xml:space="preserve">
-    <value>Reset all VRChat OSC config data (will be regenerated when avatar is reloaded)</value>
+    <value>重設所有 VRChat OSC 設定資料（重新載入虛擬化身時會重新產生）</value>
   </data>
   <data name="ResetAvatarConfButton_Header" xml:space="preserve">
-    <value>Reset VRChat Configs</value>
+    <value>重設 VRChat 設定</value>
   </data>
   <data name="ResetButton_Content" xml:space="preserve">
-    <value>Reset</value>
+    <value>重設</value>
   </data>
   <data name="ResetVRCFTButton_Description" xml:space="preserve">
-    <value>Reset all data stored by VRCFT in your AppData folder</value>
+    <value>重設 VRCFT 儲存在 AppData 資料夾中的所有資料</value>
   </data>
   <data name="ResetVRCFTButton_Header" xml:space="preserve">
-    <value>Reset VRCFT</value>
+    <value>重設 VRCFT</value>
   </data>
   <data name="HardwareDebug_Header" xml:space="preserve">
-    <value>Hardware Debug</value>
+    <value>硬體除錯</value>
   </data>
   <data name="HardwareDebug_Description" xml:space="preserve">
-    <value>Stare at your tongue I guess?</value>
+    <value>我想大概就是盯著自己的舌頭看吧？</value>
   </data>
   <data name="Shell_TrackingSettings_Content" xml:space="preserve">
-    <value>Tracking Settings</value>
+    <value>追蹤設定</value>
   </data>
   <data name="ModuleConfig_Description_Text" xml:space="preserve">
-    <value>Choose which tracking types each installed module is allowed to initialize.</value>
+    <value>選擇每個已安裝的模組可以初始化哪些追蹤類型。</value>
   </data>
     <data name="ModuleConfig_Priority_Text" xml:space="preserve">
-    <value>Priority</value>
+    <value>優先順序</value>
   </data>
   <data name="ModuleConfig_Eye_Text" xml:space="preserve">
-    <value>Eye</value>
+    <value>眼球</value>
   </data>
   <data name="ModuleConfig_Expression_Text" xml:space="preserve">
-    <value>Expression</value>
+    <value>表情</value>
   </data>
   <data name="ModuleConfig_Reload_Button" xml:space="preserve">
-    <value>Reload modules</value>
+    <value>重新載入模組</value>
   </data>
   <data name="ModuleConfig_PendingChanges_Text" xml:space="preserve">
-    <value>Reload to apply</value>
+    <value>重新載入後套用</value>
   </data>
   <data name="ModuleConfig_PendingChanges_Tooltip" xml:space="preserve">
-    <value>You've changed module settings. Changes take effect after reload.</value>
+    <value>您已變更模組設定，變更將在重新載入後生效。</value>
   </data>
 </root>

@@ -31,19 +31,19 @@ public partial class ModuleRegistryPage : UserControl, INotifyNavigated
         if (ViewModel.Selected is not InstallTrackedTrackingModule module) return;
         InstallButton.IsVisible = module.InstallationState != InstallState.Installed;
         UninstallButton.IsVisible = module.InstallationState == InstallState.Installed;
-        InstallButton.Content = "Install";
+        InstallButton.Content = "安裝";
         InstallButton.IsEnabled = true;
         if (module.InstallationState != InstallState.AwaitingRestart)
         {
             UninstallButton.IsEnabled = true;
-            UninstallButton.Content =  "Uninstall";
+            UninstallButton.Content =  "解除安裝";
         }
     }
     private async void InstallButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (ViewModel.Selected is not InstallTrackedTrackingModule module) return;
         InstallButton.IsEnabled = false;
-        InstallButton.Content = "Installing...";
+        InstallButton.Content = "安裝中…";
 
         try
         {
@@ -52,7 +52,7 @@ public partial class ModuleRegistryPage : UserControl, INotifyNavigated
         }
         finally
         {
-            InstallButton.Content = "Installed.";
+            InstallButton.Content = "已安裝。";
         }
     }
 
@@ -84,10 +84,10 @@ public partial class ModuleRegistryPage : UserControl, INotifyNavigated
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Install from .zip",
+            Title = "從 .zip 安裝",
             AllowMultiple = false,
             FileTypeFilter = [
-                new FilePickerFileType("Zip Files")
+                new FilePickerFileType("Zip 檔案")
                 {
                     Patterns = (IReadOnlyList<string>)
                     [

@@ -12,10 +12,10 @@
 
         <Border Grid.Row="0" CornerRadius="6" BorderThickness="1" Padding="8,6" Margin="0,0,0,10">
             <StackPanel Orientation="Horizontal" Spacing="4">
-                <Button ToolTip.Tip="Copy all to clipboard" Click="CopyToClipboard_Click" Padding="8">
+                <Button ToolTip.Tip="全部複製到剪貼簿" Click="CopyToClipboard_Click" Padding="8">
                     <ui:SymbolIcon Symbol="Copy" FontSize="16" />
                 </Button>
-                <Button ToolTip.Tip="Save to file" Click="SaveToFile_Click" Padding="8">
+                <Button ToolTip.Tip="儲存到檔案" Click="SaveToFile_Click" Padding="8">
                     <ui:SymbolIcon Symbol="Save" FontSize="16" />
                 </Button>
                 <Separator />

@@ -10,20 +10,22 @@ namespace VRCFaceTracking.Core.Params.Data.Mutation;
 public class Correctors : TrackingMutation
 {
     public override string Name => "Unified Correctors";
-    public override string Description => "Processes data to conform to Unified Expressions.";
+
+    public override string DisplayName => "統一表情修正器";
+    public override string Description => "處理資料以符合 Unified Expressions 規範。";
     public override MutationPriority Step => MutationPriority.Postprocessor;
 
-    [MutationProperty("MouthClosed/JawOpen Clamp", true)]
+    [MutationProperty("嘴巴閉合／下顎張開限制", true)]
     public bool mouthClosedFix = true;
-    [MutationProperty("LipSuck Limiter", true)]
+    [MutationProperty("嘴唇內縮限制器", true)]
     public bool lipSuckFix = true;
     
     // How much "influence" the opposite eye has on openness
-    [MutationProperty("EyeLid Blend", true)]
+    [MutationProperty("眼瞼混合", true)]
     public float eyeLidBlend = 0.0f;    // 0.00f meaning zero influence, 1.00f meaning the value of each eyelid is the median of both
     
     // For ppl with hardware that provides unpredictable eyeL/R movement
-    [MutationProperty("EyeLook Symmetrize", true)]
+    [MutationProperty("視線對稱化", true)]
     public bool eyeLookSymmetrize = false;
     
 

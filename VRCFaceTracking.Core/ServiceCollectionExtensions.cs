@@ -28,12 +28,15 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IOscTarget, OscTarget>();
         services.AddSingleton<OscSendService>();
         services.AddSingleton<OscRecvService>();
+        services.AddSingleton<OscPassthroughSettings>();
+        services.AddSingleton<OscPassthroughService>();
         services.AddSingleton<HttpHandler>();
         services.AddSingleton<ParameterSenderService>();
         services.AddSingleton<SendCoordinator>();
         services.AddSingleton<UnifiedTrackingMutator>();
 
         services.AddHostedService(p => p.GetRequiredService<OscRecvService>());
+        services.AddHostedService(p => p.GetRequiredService<OscPassthroughService>());
         services.AddHostedService<BinaryFaceDataSender>();
     }
 }

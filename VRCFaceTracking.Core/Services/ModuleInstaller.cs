@@ -86,10 +86,10 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
             return false;
 
         if (Utils.DeleteFile(zoneFile))
-            logger.LogDebug("Removing the downloaded file identifier from " + path);
+            logger.LogDebug("正在移除下載檔案的識別標記：" + path);
         else
         {
-            logger.LogError("Couldn't removed the 'file downloaded' mark from the " + path + " module! Please unblock the file manually");
+            logger.LogError("無法移除模組 " + path + " 的「下載自網際網路」標記！請手動解除封鎖該檔案");
             return true;
         }
 
@@ -117,12 +117,12 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
         if (dllFile == null)
         {
             logger.LogError(
-                "Module {module} has no .dll file name specified and no .dll files were found in the extracted zip",
+                "模組 {module} 未指定 .dll 檔名，且解壓縮後的 zip 中找不到任何 .dll 檔案",
                 moduleMetadata.ModuleId);
             return null;
         }
 
-        logger.LogDebug("Module {module} didn't specify a target dll, and contained multiple. Using {dll} as its distance of {distance} was closest to the module name",
+        logger.LogDebug("模組 {module} 未指定目標 dll 且包含多個 dll。因 {dll} 的距離 {distance} 與模組名稱最接近，故使用該檔案",
             moduleMetadata.ModuleId, dllFile.FileName, dllFile.Distance);
         return Path.GetFileName(dllFile.FileName);
     }
@@ -152,7 +152,7 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
         var moduleJsonPath = Path.Combine(tempDirectory, "module.json");
         if (!File.Exists(moduleJsonPath))
         {
-            logger.LogError("Module {module} does not contain a module.json file", fileName);
+            logger.LogError("模組 {module} 不包含 module.json 檔案", fileName);
             Directory.Delete(tempDirectory, true);
             return null;
         }
@@ -160,7 +160,7 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
         var moduleMetadata = await Json.ToObjectAsync<TrackingModuleMetadata>(await File.ReadAllTextAsync(moduleJsonPath));
         if (moduleMetadata == null)
         {
-            logger.LogError("Module {module} contains an invalid module.json file", fileName);
+            logger.LogError("模組 {module} 的 module.json 檔案無效", fileName);
             Directory.Delete(tempDirectory, true);
             return null;
         }
@@ -179,7 +179,7 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
         moduleMetadata.DllFileName ??= TryFindModuleDll(moduleDirectory, moduleMetadata);
         if (moduleMetadata.DllFileName == null)
         {
-            logger.LogError("Module {module} has no .dll file name specified and no .dll files were found in the extracted zip", moduleMetadata.ModuleId);
+            logger.LogError("模組 {module} 未指定 .dll 檔名，且解壓縮後的 zip 中找不到任何 .dll 檔案", moduleMetadata.ModuleId);
             return null;
         }
 
@@ -208,7 +208,7 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
         if (downloadExtension != ".dll")
         {
             // Create the temp directory for the .zip
-            logger.LogDebug($"Provisioning temp download dir for {moduleMetadata.ModuleName}");
+            logger.LogDebug($"正在為 {moduleMetadata.ModuleName} 建立暫存下載資料夾");
             string tempDirectory;
             try
             {
@@ -222,12 +222,12 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
             }
             catch (Exception e)
             {
-                logger.LogError($"Failed to provision download dir for {moduleMetadata.ModuleName}. {e}");
+                logger.LogError($"無法為 {moduleMetadata.ModuleName} 建立下載資料夾。{e}");
                 return null;
             }
 
             // Download the zip into the tempDirectory and save as module.zip
-            logger.LogInformation($"Downloading {moduleMetadata.ModuleName} to temp dir {tempDirectory}");
+            logger.LogInformation($"正在下載 {moduleMetadata.ModuleName} 到暫存資料夾 {tempDirectory}");
             string tempZipPath;
             try
             {
@@ -236,12 +236,12 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
             }
             catch (Exception e)
             {
-                logger.LogError($"Failed to download module data for {moduleMetadata.ModuleName}. {e}");
+                logger.LogError($"無法下載 {moduleMetadata.ModuleName} 的模組資料。{e}");
                 return null;
             }
 
             // Extract the zip to the temp directory and delete the zip afterwards
-            logger.LogInformation($"Extracting zip to {tempDirectory}");
+            logger.LogInformation($"正在將 zip 解壓縮到 {tempDirectory}");
             try
             {
                 await ZipFile.ExtractToDirectoryAsync(tempZipPath, tempDirectory);
@@ -249,19 +249,19 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
             }
             catch (Exception e)
             {
-                logger.LogError($"Failed to extract {moduleMetadata.ModuleName}. {e}");
+                logger.LogError($"無法解壓縮 {moduleMetadata.ModuleName}。{e}");
                 return null;
             }
 
             // Move the contents of this directory to our newly made module directory
-            logger.LogInformation($"Moving extracted files for {moduleMetadata.ModuleName} from {tempDirectory} to {moduleDirectory}");
+            logger.LogInformation($"正在將 {moduleMetadata.ModuleName} 解壓縮的檔案從 {tempDirectory} 移至 {moduleDirectory}");
             try
             {
                 MoveDirectory(tempDirectory, moduleDirectory);
             }
             catch (Exception e)
             {
-                logger.LogError($"Failed to move files for {moduleMetadata.ModuleName}. {e}");
+                logger.LogError($"無法移動 {moduleMetadata.ModuleName} 的檔案。{e}");
                 return null;
             }
 
@@ -278,7 +278,7 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
             moduleMetadata.DllFileName ??= TryFindModuleDll(moduleDirectory, moduleMetadata);
             if (moduleMetadata.DllFileName == null)
             {
-                logger.LogError("Module {module} has no .dll file name specified and no .dll files were found in the extracted zip", moduleMetadata.ModuleId);
+                logger.LogError("模組 {module} 未指定 .dll 檔名，且解壓縮後的 zip 中找不到任何 .dll 檔案", moduleMetadata.ModuleId);
                 return null;
             }
         }
@@ -304,18 +304,18 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
             }
             catch (Exception e)
             {
-                logger.LogError($"Failed to download module data for {moduleMetadata.ModuleName}. {e}");
+                logger.LogError($"無法下載 {moduleMetadata.ModuleName} 的模組資料。{e}");
                 return null;
             }
 
-            logger.LogDebug("Downloaded module {module} to {dllPath}", moduleMetadata.ModuleId, dllPath);
+            logger.LogDebug("已將模組 {module} 下載到 {dllPath}", moduleMetadata.ModuleId, dllPath);
         }
 
         // Now we can overwrite the module.json file with the latest metadata
         var moduleJsonPath = Path.Combine(moduleDirectory, "module.json");
         await File.WriteAllTextAsync(moduleJsonPath, JsonConvert.SerializeObject(moduleMetadata, Formatting.Indented));
 
-        logger.LogInformation("Installed module {module} to {moduleDirectory}", moduleMetadata.ModuleId, moduleDirectory);
+        logger.LogInformation("已將模組 {module} 安裝到 {moduleDirectory}", moduleMetadata.ModuleId, moduleDirectory);
 
         await libManager.TeardownAllModules();
         await libManager.Initialize();
@@ -325,7 +325,7 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
 
     public async Task UninstallModule(TrackingModuleMetadata moduleMetadata)
     {
-        logger.LogDebug("Uninstalling module {module}", moduleMetadata.ModuleId);
+        logger.LogDebug("正在解除安裝模組 {module}", moduleMetadata.ModuleId);
         await libManager.TeardownAllModules();
         
         var moduleDirectory = Path.Combine(Utils.CustomLibsDirectory, moduleMetadata.ModuleId.ToString());
@@ -334,16 +334,16 @@ public class ModuleInstaller(ILogger<ModuleInstaller> logger, ILibManager libMan
             try
             {
                 Directory.Delete(moduleDirectory, true);
-                logger.LogInformation("Uninstalled module {module} from {moduleDirectory}", moduleMetadata.ModuleId, moduleDirectory);
+                logger.LogInformation("已從 {moduleDirectory} 解除安裝模組 {module}", moduleMetadata.ModuleId, moduleDirectory);
             }
             catch (Exception e)
             {
-                logger.LogError(e, "Failed to uninstall module {module} from {moduleDirectory}", moduleMetadata.ModuleId, moduleDirectory);
+                logger.LogError(e, "無法從 {moduleDirectory} 解除安裝模組 {module}", moduleMetadata.ModuleId, moduleDirectory);
             }
         }
         else
         {
-            logger.LogDebug("Module {module} could not be found where it was expected in {moduleDirectory}", moduleMetadata.ModuleId, moduleDirectory);
+            logger.LogDebug("在 {moduleDirectory} 找不到預期的模組 {module}", moduleMetadata.ModuleId, moduleDirectory);
         }
 
         await libManager.Initialize();

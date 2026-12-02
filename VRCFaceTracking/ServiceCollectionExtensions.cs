@@ -5,6 +5,7 @@ using VRCFaceTracking.Core;
 using VRCFaceTracking.Core.Contracts.Services;
 using VRCFaceTracking.Core.Services;
 using VRCFaceTracking.Services;
+using VRCFaceTracking.Models;
 using VRCFaceTracking.Services.Logging;
 using VRCFaceTracking.ViewModels;
 
@@ -47,6 +48,7 @@ public static class ServiceCollectionExtensions
         
         services.AddSingleton<IActivationService, ActivationService>();
         services.AddSingleton<OpenVRService>();
+        services.AddSingleton<WindowSettings>();
         services.AddSingleton<IModuleDataService, ModuleDataService>();
 
         services.AddSingleton<MainViewModel>();
@@ -56,6 +58,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<RiskySettingsViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<ModuleConfigViewModel>();
+        services.AddSingleton<ModuleManagementViewModel>();
 
         services.AddTransient<ParameterViewModel>();
         services.AddTransient<ParametersViewModel>(); 

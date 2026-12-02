@@ -56,7 +56,7 @@ public class AvatarConfigParser(ILogger<AvatarConfigParser> parserLogger)
                 {
                     // Malformed JSON file detected, rename it to .bak to prevent future parsing attempts
                     var backupFileName = Path.ChangeExtension(avatarFile, ".bak");
-                    parserLogger.LogWarning("Malformed JSON file detected: {fileName}. Renaming to {backupFileName}. Error: {error}", 
+                    parserLogger.LogWarning("偵測到格式錯誤的 JSON 檔案：{fileName}，將重新命名為 {backupFileName}。錯誤：{error}", 
                         avatarFile, backupFileName, ex.Message);
                     
                     try
@@ -65,7 +65,7 @@ public class AvatarConfigParser(ILogger<AvatarConfigParser> parserLogger)
                     }
                     catch (Exception moveEx)
                     {
-                        parserLogger.LogError("Failed to rename malformed JSON file {fileName}: {error}", 
+                        parserLogger.LogError("無法重新命名格式錯誤的 JSON 檔案 {fileName}：{error}", 
                             avatarFile, moveEx.Message);
                     }
                 }
@@ -74,13 +74,13 @@ public class AvatarConfigParser(ILogger<AvatarConfigParser> parserLogger)
 
         if (avatarConfig == null)
         {
-            parserLogger.LogError("Avatar config file for {avatarId} not found", newId);
+            parserLogger.LogError("找不到虛擬化身 {avatarId} 的設定檔", newId);
             return null;
         }
 
         if (!skipParams)
         {
-            parserLogger.LogInformation("Parsing config file for avatar: {avatarName}", avatarConfig.name);
+            parserLogger.LogInformation("正在解析虛擬化身的設定檔：{avatarName}", avatarConfig.name);
             ParameterSenderService.Clear();
             var parameters = avatarConfig.parameters.Where(param => param.input != null)
                 .ToArray<IParameterDefinition>();

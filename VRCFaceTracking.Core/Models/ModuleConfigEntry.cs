@@ -24,6 +24,13 @@ public partial class ModuleConfigEntry : ObservableObject
     [property: SavedSetting("ExpressionEnabled", true)]
     private bool _expressionEnabled;
 
+    // 模組啟用模式（0=自動、1=關閉、2=強制開啟），以整數儲存以相容設定檔讀寫
+    [ObservableProperty]
+    [property: SavedSetting("Mode", 0)]
+    private int _mode;
+
+    public ModuleMode ModeValue => Enum.IsDefined(typeof(ModuleMode), _mode) ? (ModuleMode)_mode : ModuleMode.Auto;
+
     public ModuleConfigEntry(
         TrackingModuleMetadata module,
         IModuleConfigurationService configService)
@@ -35,6 +42,7 @@ public partial class ModuleConfigEntry : ObservableObject
         Version = module.Version;
     }
 
+    partial void OnModeChanged(int value) => _ = Persist();
     partial void OnEyesEnabledChanged(bool value) => _ = Persist();
     partial void OnExpressionEnabledChanged(bool value) => _ = Persist();
 

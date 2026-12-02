@@ -6,12 +6,9 @@ namespace VRCFaceTracking.Views;
 
 public partial class ShellPage : UserControl
 {
-    private readonly MainPage _mainPage = new();
-    private readonly OutputPage _outputPage = new();
-    private readonly ModuleConfigPage _moduleConfigPage = new();
-    private readonly ModuleRegistryPage _moduleRegistryPage = new();
-    private readonly MutatorPage _mutatorPage = new();
-    private readonly SettingsPage _settingsPage = new();
+    // 頁面改成「第一次切換過去才建立」。
+    // 以前七個頁面（連同各自的 ViewModel、XAML）全部在視窗建構時一次建完，全都卡在顯示視窗之前。
+    private readonly Dictionary<string, Control> _pages = new();
 
     private Control? _currentPage;
 
@@ -19,19 +16,38 @@ public partial class ShellPage : UserControl
     {
         InitializeComponent();
 
-        PageContainer.Children.Add(_mainPage);
-        PageContainer.Children.Add(_outputPage);
-        PageContainer.Children.Add(_moduleConfigPage);
-        PageContainer.Children.Add(_moduleRegistryPage);
-        PageContainer.Children.Add(_mutatorPage);
-        PageContainer.Children.Add(_settingsPage);
-
-        foreach (var child in PageContainer.Children)
-            child.IsVisible = false;
+        // 首頁一定要立刻有。
+        // 「模組設定」頁的 ViewModel 在建立當下會記下「目前已套用的設定」作為比較基準（用來顯示尚未套用的變更），
+        // 為了不改變這個語意，它維持啟動時就建立；其餘頁面都延後。
+        GetPage("Main");
+        GetPage("ModuleConfig");
 
         // Select the first nav item and show the main page
         NavView.SelectedItem = NavView.MenuItems[0];
-        ShowPage(_mainPage);
+        ShowPage(GetPage("Main"));
+    }
+
+    private static Control CreatePage(string key) => key switch
+    {
+        "Output" => new OutputPage(),
+        "ModuleConfig" => new ModuleConfigPage(),
+        "ModuleRegistry" => new ModuleRegistryPage(),
+        "Mutator" => new MutatorPage(),
+        "ModuleManagement" => new ModuleManagementPage(),
+        "Settings" => new SettingsPage(),
+        _ => new MainPage()
+    };
+
+    private Control GetPage(string key)
+    {
+        if (_pages.TryGetValue(key, out var page))
+            return page;
+
+        page = CreatePage(key);
+        page.IsVisible = false;
+        PageContainer.Children.Add(page);
+        _pages[key] = page;
+        return page;
     }
 
     private void ShowPage(Control page)
@@ -51,21 +67,16 @@ public partial class ShellPage : UserControl
     {
         if (e.IsSettingsSelected)
         {
-            ShowPage(_settingsPage);
+            ShowPage(GetPage("Settings"));
             return;
         }
 
         if (e.SelectedItem is NavigationViewItem { Tag: string tag })
         {
-            ShowPage(tag switch
-            {
-                "Main" => (Control)_mainPage,
-                "Output" => _outputPage,
-                "ModuleConfig" => _moduleConfigPage,
-                "ModuleRegistry" => _moduleRegistryPage,
-                "Mutator" => _mutatorPage,
-                _ => _mainPage
-            });
+            var key = tag is "Main" or "Output" or "ModuleConfig" or "ModuleRegistry" or "Mutator" or "ModuleManagement"
+                ? tag
+                : "Main";
+            ShowPage(GetPage(key));
         }
     }
 }

@@ -27,6 +27,15 @@ public partial class OscTarget : ObservableValidator, IOscTarget
 
     public OscTarget(ILocalSettingsService localSettingsService)
     {
-        PropertyChanged += (_, _) => localSettingsService.Save(this);
+        PropertyChanged += (_, args) =>
+        {
+            // IsConnected 只是執行期狀態，不是儲存的設定；連線狀態每變一次就整組重存沒有意義
+            if (args.PropertyName == nameof(IsConnected))
+            {
+                return;
+            }
+
+            localSettingsService.Save(this);
+        };
     }
 }

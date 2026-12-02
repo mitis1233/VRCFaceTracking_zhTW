@@ -26,7 +26,7 @@ public partial class OscQueryService(
     IDispatcherService dispatcherService)
     : ObservableObject
 {
-    [ObservableProperty] private IAvatarInfo _avatarInfo = new NullAvatarDef("Loading...", "Loading...");
+    [ObservableProperty] private IAvatarInfo _avatarInfo = new NullAvatarDef("載入中…", "Loading...");
     [ObservableProperty] private List<Parameter> _avatarParameters;
 
     // Avatar parsing mutates shared OSC parameter state and the send queue. Concurrent parses
@@ -36,7 +36,7 @@ public partial class OscQueryService(
 
     public async Task InitializeAsync()
     {
-        logger.LogDebug("OSC Service Initializing");
+        logger.LogDebug("OSC 服務初始化中");
 
         recvService.OnMessageReceived = HandleNewMessage;
 
@@ -53,7 +53,7 @@ public partial class OscQueryService(
 
         multicastDnsService.SendQuery("_oscjson._tcp.local");
 
-        logger.LogDebug("OSC Service Initialized with result {0}", result);
+        logger.LogDebug("OSC 服務初始化完成，結果：{0}", result);
         await Task.CompletedTask;
     }
 
@@ -61,14 +61,14 @@ public partial class OscQueryService(
     {
         multicastDnsService.OnVrcClientDiscovered -= FirstClientDiscovered;
 
-        logger.LogInformation($"OSCQuery detected at {multicastDnsService.VrchatClientEndpoint}. Setting port negotiation to autopilot.");
+        logger.LogInformation($"在 {multicastDnsService.VrchatClientEndpoint} 偵測到 OSCQuery，連接埠協商設為自動。");
 
         httpHandler.OnHostInfoQueried += HandleNewAvatarWrapper;
 
         var recvEndpoint = recvService.UpdateTarget(new IPEndPoint(IPAddress.Parse(oscTarget.DestinationAddress), 0));
         if (recvEndpoint == null)
         {
-            logger.LogError("Very strange. We were unable to bind to a random port.");
+            logger.LogError("很奇怪，我們無法綁定到隨機連接埠。");
             recvEndpoint = new IPEndPoint(IPAddress.Parse(oscTarget.DestinationAddress), oscTarget.InPort);
         }
 
@@ -173,23 +173,23 @@ public partial class OscQueryService(
 
     partial void OnAvatarParametersChanged(List<Parameter> value)
     {
-        logger.LogDebug("Configuration loaded. Checking for native tracking parameters...");
+        logger.LogDebug("設定已載入，正在檢查原生追蹤參數…");
         var hasLoadedNative = value.Any(p => p.GetParamNames().Any(t => t.paramName.StartsWith("/tracking/")));
         if (hasLoadedNative)
         {
-            logger.LogWarning("Native tracking parameters detected.");
+            logger.LogWarning("偵測到原生追蹤參數。");
         }
 
         var deprecatedParams = value.Where(p => p.Deprecated).ToList();
 
-        logger.LogInformation(value.Count + " parameters loaded.");
+        logger.LogInformation(value.Count + " 個參數已載入。");
         if (deprecatedParams.Any())
         {
             logger.LogWarning(
                 deprecatedParams.Count +
-                " Legacy parameters detected. " +
-                "Please consider updating the avatar to use the latest documented parameters.");
-            logger.LogDebug($"Loaded deprecated parameters: {string.Join(", ", deprecatedParams.SelectMany(x => x.GetParamNames()).Select(y => y.paramName))}");
+                " 個舊版參數已偵測到。" +
+                "建議更新虛擬化身，改用最新文件記載的參數。");
+            logger.LogDebug($"已載入的已淘汰參數：{string.Join(", ", deprecatedParams.SelectMany(x => x.GetParamNames()).Select(y => y.paramName))}");
         }
     }
 }

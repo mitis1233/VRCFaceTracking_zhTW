@@ -32,10 +32,10 @@ public partial class UnifiedLibManager : ILibManager
     private int _pendingInits;
 
     private static readonly ModuleMetadataInternal InitializingPlaceholder =
-        new() { Active = false, Name = "Initializing Modules..." };
+        new() { Active = false, Name = "正在初始化模組…" };
 
     private static readonly ModuleMetadataInternal NoModulesPlaceholder =
-        new() { Active = false, Name = "No Modules Loaded" };
+        new() { Active = false, Name = "尚未載入任何模組" };
 
     public UnifiedLibManager(ILoggerFactory factory, IDispatcherService dispatcherService, IModuleDataService moduleDataService, IModuleConfigurationService moduleConfigurationService, SendCoordinator sendCoordinator)
     {
@@ -73,7 +73,7 @@ public partial class UnifiedLibManager : ILibManager
             _sandboxServer.OnPacketReceived += OnSandboxPacketReceived;
         }
 
-        _logger.LogInformation("Starting initialization tracking");
+        _logger.LogInformation("開始追蹤初始化");
 
         await TeardownAllModules();
 
@@ -86,12 +86,12 @@ public partial class UnifiedLibManager : ILibManager
 
         if (_pendingInits > 0)
         {
-            _logger.LogDebug("Initializing requested runtimes...");
+            _logger.LogDebug("正在初始化所要求的執行環境…");
             return;
         }
 
         _isInitializing = false;
-        _logger.LogWarning("No modules loaded.");
+        _logger.LogWarning("尚未載入任何模組。");
         RefreshLoadedModulesUi();
     }
 
@@ -121,7 +121,7 @@ public partial class UnifiedLibManager : ILibManager
     // Signal all active modules to gracefully shut down their respective runtimes.
     public async Task TeardownAllModules()
     {
-        _logger.LogInformation("Tearing down all modules...");
+        _logger.LogInformation("正在關閉所有模組…");
 
         foreach (var module in _moduleThreads)
         {
@@ -162,7 +162,7 @@ public partial class UnifiedLibManager : ILibManager
             if (!success)
             {
                 var moduleName = module.ModuleInformation?.Name ?? module.ModuleClassName ?? "Unknown";
-                _logger.LogWarning($"Module: {moduleName} failed to shut down. Killing its thread.");
+                _logger.LogWarning($"模組 {moduleName} 無法關閉，正在強制終止其執行緒。");
                 module.UpdateThread?.Interrupt();
             }
         }

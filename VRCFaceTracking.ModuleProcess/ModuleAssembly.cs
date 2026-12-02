@@ -61,7 +61,7 @@ public class ModuleAssembly
         }
         catch (Exception e)
         {
-            _logger.LogWarning("{error} Assembly not able to be loaded. Skipping.", e.Message);
+            _logger.LogWarning("{error} 無法載入組件，已略過。", e.Message);
         }
 
         return null;
@@ -74,7 +74,7 @@ public class ModuleAssembly
             throw new Exception("Assembly failed to load but tried setting up module!");
         }
 
-        _logger.LogInformation("Loading External Module " + Assembly.FullName);
+        _logger.LogInformation("正在載入外部模組 " + Assembly.FullName);
 
         try
         {
@@ -91,7 +91,7 @@ public class ModuleAssembly
             return moduleObj;
         } catch ( Exception e )
         {
-            _logger.LogError("Exception loading {dll}. Skipping. {e}", Assembly.FullName, e);
+            _logger.LogError("載入 {dll} 時發生例外，已略過。{e}", Assembly.FullName, e);
         }
 
         return null;

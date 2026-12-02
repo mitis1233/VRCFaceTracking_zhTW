@@ -10,18 +10,7 @@
     <ScrollViewer>
         <StackPanel Spacing="4" Margin="0,4,0,20">
 
-            <TextBlock Text="{x:Static s:Resources.Appearance_Text}" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
-
-            <ui:SettingsExpander Header="{x:Static s:Resources.ThemeSettings_Header}"
-                                 Description="{x:Static s:Resources.ThemeSettings_Description}" IsExpanded="True">
-                <ComboBox x:Name="ThemeCombo" SelectionChanged="ThemeCombo_SelectionChanged" MinWidth="160">
-                    <ComboBoxItem Content="{x:Static s:Resources.Settings_Theme_Light_Content}" Tag="Light" />
-                    <ComboBoxItem Content="{x:Static s:Resources.Settings_Theme_Dark_Content}" Tag="Dark" />
-                    <ComboBoxItem Content="{x:Static s:Resources.Settings_Theme_Default_Content}" Tag="Default" />
-                </ComboBox>
-            </ui:SettingsExpander>
-
-            <TextBlock Text="OSC SETTINGS" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
+            <TextBlock Text="OSC 設定" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
 
             <ui:SettingsExpander
                 Header="{x:Static s:Resources.OscSettings_Header}"
@@ -29,7 +18,7 @@
                 IsExpanded="True">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.7" Text="Receive Port (Legacy)" />
+                        <TextBlock FontSize="12" Opacity="0.7" Text="接收連接埠（舊版）" />
                         <NumericUpDown
                             Minimum="1"
                             Maximum="65535"
@@ -39,14 +28,14 @@
                             Value="{Binding OscTarget.InPort, Mode=TwoWay}" />
                     </StackPanel>
                     <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.7" Text="Destination IP" />
+                        <TextBlock FontSize="12" Opacity="0.7" Text="目標 IP" />
                         <TextBox
                             Watermark="127.0.0.1"
                             MinWidth="140"
                             Text="{Binding OscTarget.DestinationAddress, Mode=TwoWay}" />
                     </StackPanel>
                     <StackPanel Spacing="4">
-                        <TextBlock FontSize="12" Opacity="0.7" Text="Send Port" />
+                        <TextBlock FontSize="12" Opacity="0.7" Text="傳送連接埠" />
                         <NumericUpDown
                             Minimum="1"
                             Maximum="65535"
@@ -56,6 +45,91 @@
                             Value="{Binding OscTarget.OutPort, Mode=TwoWay}" />
                     </StackPanel>
                 </StackPanel>
+            </ui:SettingsExpander>
+
+            <ui:SettingsExpander
+                Header="直輸模式"
+                Description="讓其他軟體把 OSC 資料送進本軟體，再由本軟體統一輸出，避免兩套軟體搶同一個連接埠。">
+                <ToggleSwitch
+                    IsChecked="{Binding OscPassthrough.Enabled, Mode=TwoWay}"
+                    OffContent="關閉"
+                    OnContent="開啟" />
+
+                <ui:SettingsExpander.Items>
+                    <ui:SettingsExpanderItem
+                        Content="連接設定"
+                        Description="其他軟體請把 OSC 輸出到「直輸接收連接埠」（只接收本機 127.0.0.1）。收到的封包會原封不動轉送到目標 IP 的「直輸輸出連接埠」。接收連接埠不能與上方的一般 OSC 接收連接埠相同。"
+                        IsEnabled="{Binding OscPassthrough.Enabled}">
+                        <ui:SettingsExpanderItem.Footer>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontSize="12" Opacity="0.7" Text="直輸接收連接埠" />
+                                    <NumericUpDown
+                                        Minimum="1"
+                                        Maximum="65535"
+                                        Increment="1"
+                                        FormatString="0"
+                                        MinWidth="120"
+                                        Value="{Binding OscPassthrough.InPort, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontSize="12" Opacity="0.7" Text="目標 IP" />
+                                    <TextBox
+                                        Watermark="127.0.0.1"
+                                        MinWidth="140"
+                                        Text="{Binding OscPassthrough.DestinationAddress, Mode=TwoWay}" />
+                                </StackPanel>
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontSize="12" Opacity="0.7" Text="直輸輸出連接埠" />
+                                    <NumericUpDown
+                                        Minimum="1"
+                                        Maximum="65535"
+                                        Increment="1"
+                                        FormatString="0"
+                                        MinWidth="120"
+                                        Value="{Binding OscPassthrough.OutPort, Mode=TwoWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ui:SettingsExpanderItem.Footer>
+                    </ui:SettingsExpanderItem>
+
+                    <ui:SettingsExpanderItem
+                        Content="直輸臉追"
+                        Description="轉發其他軟體送來的臉追資料。開啟後，本軟體自己的臉追資料會暫停輸出。"
+                        IsEnabled="{Binding OscPassthrough.Enabled}">
+                        <ui:SettingsExpanderItem.Footer>
+                            <ToggleSwitch
+                                IsChecked="{Binding OscPassthrough.ForwardFace, Mode=TwoWay}"
+                                OffContent=""
+                                OnContent="" />
+                        </ui:SettingsExpanderItem.Footer>
+                    </ui:SettingsExpanderItem>
+
+                    <ui:SettingsExpanderItem
+                        Content="直輸眼追"
+                        Description="轉發其他軟體送來的眼追資料。開啟後，本軟體自己的眼追資料會暫停輸出。"
+                        IsEnabled="{Binding OscPassthrough.Enabled}">
+                        <ui:SettingsExpanderItem.Footer>
+                            <ToggleSwitch
+                                IsChecked="{Binding OscPassthrough.ForwardEye, Mode=TwoWay}"
+                                OffContent=""
+                                OnContent="" />
+                        </ui:SettingsExpanderItem.Footer>
+                    </ui:SettingsExpanderItem>
+
+                    <ui:SettingsExpanderItem
+                        Content="狀態"
+                        IsEnabled="{Binding OscPassthrough.Enabled}">
+                        <ui:SettingsExpanderItem.Footer>
+                            <TextBlock
+                                Text="{Binding OscPassthrough.Status}"
+                                TextWrapping="Wrap"
+                                MaxWidth="420"
+                                Opacity="0.8"
+                                VerticalAlignment="Center" />
+                        </ui:SettingsExpanderItem.Footer>
+                    </ui:SettingsExpanderItem>
+                </ui:SettingsExpander.Items>
             </ui:SettingsExpander>
 
             <TextBlock Text="OPENXR / OPENVR" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
@@ -80,7 +154,7 @@
                 </Grid>
             </Border>
 
-            <TextBlock Text="ADVANCED" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
+            <TextBlock Text="進階" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
 
             <ui:SettingsExpander
                 Header="{x:Static s:Resources.RiskySettings_Header}"
@@ -88,7 +162,7 @@
                 <ToggleSwitch
                     IsChecked="{Binding RiskySettings.Enabled, Mode=TwoWay}"
                     OffContent=""
-                    OnContent="Gremlin Mode" />
+                    OnContent="搗蛋鬼模式" />
 
                 <ui:SettingsExpander.Items>
                     <ui:SettingsExpanderItem
@@ -132,13 +206,50 @@
                 </ui:SettingsExpander.Items>
             </ui:SettingsExpander>
 
+            <TextBlock Text="{x:Static s:Resources.Appearance_Text}" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
+
+            <ui:SettingsExpander Header="{x:Static s:Resources.ThemeSettings_Header}"
+                                 Description="{x:Static s:Resources.ThemeSettings_Description}" IsExpanded="True">
+                <ComboBox x:Name="ThemeCombo" SelectionChanged="ThemeCombo_SelectionChanged" MinWidth="160">
+                    <ComboBoxItem Content="{x:Static s:Resources.Settings_Theme_Light_Content}" Tag="Light" />
+                    <ComboBoxItem Content="{x:Static s:Resources.Settings_Theme_Dark_Content}" Tag="Dark" />
+                    <ComboBoxItem Content="{x:Static s:Resources.Settings_Theme_Default_Content}" Tag="Default" />
+                </ComboBox>
+            </ui:SettingsExpander>
+
+            <ui:SettingsExpander
+                Header="視窗大小"
+                Description="調整程式視窗大小的相關設定"
+                IsExpanded="True">
+                <ui:SettingsExpander.Items>
+                    <ui:SettingsExpanderItem
+                        Content="記住視窗大小"
+                        Description="開啟後會記住視窗大小，下次啟動不用重新調整；關閉則每次都使用初始大小。">
+                        <ui:SettingsExpanderItem.Footer>
+                            <ToggleSwitch
+                                IsChecked="{Binding WindowSettings.RememberSize, Mode=TwoWay}"
+                                OffContent=""
+                                OnContent="" />
+                        </ui:SettingsExpanderItem.Footer>
+                    </ui:SettingsExpanderItem>
+
+                    <ui:SettingsExpanderItem
+                        Content="重置視窗"
+                        Description="把視窗大小調整回初始大小。">
+                        <ui:SettingsExpanderItem.Footer>
+                            <Button Content="{x:Static s:Resources.ResetButton_Content}" Click="ResetWindow_Click" />
+                        </ui:SettingsExpanderItem.Footer>
+                    </ui:SettingsExpanderItem>
+                </ui:SettingsExpander.Items>
+            </ui:SettingsExpander>
+
             <TextBlock Text="{x:Static s:Resources.About_Text}" FontSize="12" FontWeight="SemiBold" Opacity="0.6" Margin="0,16,0,6" />
 
             <ui:SettingsExpander Header="{x:Static s:Resources.AppDisplayName}">
                 <TextBlock x:Name="VersionText" Opacity="0.6" FontSize="13" />
 
                 <ui:SettingsExpander.Items>
-                    <ui:SettingsExpanderItem Content="Contributors" Description="{x:Static s:Resources.Credits_Description}">
+                    <ui:SettingsExpanderItem Content="貢獻者" Description="{x:Static s:Resources.Credits_Description}">
                         <ui:SettingsExpanderItem.Footer>
                             <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl ItemsSource="{Binding Contributors}">

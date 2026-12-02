@@ -59,6 +59,72 @@ public static class Utils
 
     public static string GetRandomChars(int num) => new string(Enumerable.Repeat(K_CHARS, num).Select(s => s[Random.Next(s.Length)]).ToArray());
 
+    /// <summary>
+    /// 一次清掉多個名稱的處理程序（排除自己）。
+    /// 與逐一呼叫 <see cref="KillAllProcessesOfName"/> 的差別：先把全部目標列出並同時送出終止，
+    /// 再一起等待，避免每個處理程序各等 2 秒而累加。
+    /// </summary>
+    public static void KillAllProcessesOfNames(params string[] names)
+    {
+        var victims = new List<Process>();
+        foreach (var name in names)
+        {
+            foreach (var proc in Process.GetProcessesByName(name))
+            {
+                if (proc.Id == Environment.ProcessId)
+                {
+                    proc.Dispose();
+                    continue;
+                }
+
+                victims.Add(proc);
+            }
+        }
+
+        if (victims.Count == 0)
+        {
+            return;
+        }
+
+        // 先全部送出終止（entireProcessTree 會連子處理程序一起收，所以後面的 Kill 可能遇到「已結束」）
+        foreach (var proc in victims)
+        {
+            try
+            {
+                proc.Kill(entireProcessTree: true);
+            }
+            catch
+            {
+            }
+        }
+
+        // 再同時等待，等不到的才用 taskkill 強殺
+        Parallel.ForEach(victims, proc =>
+        {
+            try
+            {
+                if (!proc.WaitForExit(2000) && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+                {
+                    using var killer = Process.Start(new ProcessStartInfo
+                    {
+                        FileName = "taskkill",
+                        Arguments = $"/F /T /PID {proc.Id}",
+                        CreateNoWindow = true,
+                        UseShellExecute = false
+                    });
+                    killer?.WaitForExit(2000);
+                }
+            }
+            catch
+            {
+            }
+            finally
+            {
+                proc.Dispose();
+            }
+        });
+    }
+
     public static void KillAllProcessesOfName(string name)
     {
         foreach (var proc in Process.GetProcessesByName(name))

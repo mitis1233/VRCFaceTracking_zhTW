@@ -75,7 +75,7 @@ public partial class UnifiedLibManager
                 existing.SandboxProcessPort = port;
                 AvailableSandboxModules[i] = existing;
 
-                _logger.LogInformation("Initializing {module}...", existing.ModuleClassName);
+                _logger.LogInformation("正在初始化 {module}…", existing.ModuleClassName);
                 AttemptSandboxedModuleInitialize(existing);
                 return;
             }
@@ -93,7 +93,7 @@ public partial class UnifiedLibManager
             };
             AvailableSandboxModules.Add(runtimeInfo);
 
-            _logger.LogInformation("Initializing {module}...", runtimeInfo.ModuleClassName);
+            _logger.LogInformation("正在初始化 {module}…", runtimeInfo.ModuleClassName);
             AttemptSandboxedModuleInitialize(runtimeInfo);
         }
     }
@@ -106,12 +106,14 @@ public partial class UnifiedLibManager
         module.SupportsEyeTracking        = module.SupportsEyeTracking        && reply.eyeAvailable;
         module.SupportsExpressionTracking = module.SupportsExpressionTracking && reply.expressionAvailable;
 
+        var forceEnabled = moduleConfig.ModeValue == ModuleMode.ForceEnabled;
         var initPacket = new EventInitPacket
         {
-            expressionAvailable = ExpressionStatus == ModuleState.Uninitialized && moduleConfig.ExpressionEnabled,
-            eyeAvailable        = EyeStatus == ModuleState.Uninitialized && moduleConfig.EyesEnabled,
+            // 強制開啟的模組：即使其他模組已經在使用，也一樣初始化
+            expressionAvailable = (forceEnabled || ExpressionStatus == ModuleState.Uninitialized) && moduleConfig.ExpressionEnabled,
+            eyeAvailable        = (forceEnabled || EyeStatus == ModuleState.Uninitialized) && moduleConfig.EyesEnabled,
         };
-        _logger.LogInformation("Got supported for module {module}. Expr: {expr} Eye: {eye}...",
+        _logger.LogInformation("已取得模組 {module} 的支援資訊。表情：{expr} 眼球：{eye}…",
             module.ModuleClassName, initPacket.expressionAvailable, initPacket.eyeAvailable);
         _sandboxServer.SendData(initPacket, port);
     }
@@ -126,7 +128,7 @@ public partial class UnifiedLibManager
         module.SupportsExpressionTracking =
             module.SupportsExpressionTracking && reply.expressionSuccess;
 
-        _logger.LogInformation("Got init for module {module}. Eye: {eye} Expr: {expr}...",
+        _logger.LogInformation("已取得模組 {module} 的初始化結果。眼球：{eye} 表情：{expr}…",
             module.ModuleClassName, reply.eyeSuccess, reply.expressionSuccess);
 
         NoteInitReply();
@@ -170,7 +172,7 @@ public partial class UnifiedLibManager
         _sendCoordinator.RegisterModule(port);
         EnsureModuleThreadStartedSandboxed(module);
 
-        _logger.LogInformation("Tracking initialized via {module}. Reasessing priorities", module.ModuleClassName);
+        _logger.LogInformation("已透過 {module} 初始化追蹤，正在重新評估優先順序", module.ModuleClassName);
         RefreshLoadedModulesUi();
     }
 
@@ -233,6 +235,11 @@ public partial class UnifiedLibManager
         {
             var dll = module.AssemblyLoadPath;
             var config = await _moduleConfigurationService.LoadModule(module.ModuleId);
+            if (config is { ModeValue: ModuleMode.Disabled })
+            {
+                _logger.LogInformation("模組 {module} 已在模組管理中關閉，略過載入", Path.GetFileNameWithoutExtension(dll));
+                continue;
+            }
             if (config is { ExpressionEnabled: false, EyesEnabled: false }) continue;
             
             try
@@ -241,10 +248,11 @@ public partial class UnifiedLibManager
                     _sandboxProcessPath,
                     $"--port {_sandboxServer.Port} --module-path \"{dll}\" --parent-pid {Environment.ProcessId}")
                 {
-#if !DEBUG
+                    // 模組處理程序是背景工作，不論 Debug / Release 都不要跳出 CMD 視窗
+                    UseShellExecute = false,
                     CreateNoWindow = true,
                     WindowStyle = ProcessWindowStyle.Hidden,
-#else
+#if DEBUG
                     RedirectStandardError = true,
                     RedirectStandardOutput = true,
 #endif
@@ -274,13 +282,13 @@ public partial class UnifiedLibManager
                 };
                 lock (AvailableSandboxModules)
                 {
-                    _logger.LogDebug("Started sandbox process with dll {dllPath}", dll);
+                    _logger.LogDebug("已使用 dll {dllPath} 啟動沙盒處理程序", dll);
                     AvailableSandboxModules.Add(runtimeInfo);
                 }
             }
             catch (Exception e)
             {
-                _logger.LogWarning("{error} Failed to start sandbox process for {path}. Skipping...", e.Message, dll);
+                _logger.LogWarning("{error} 無法為 {path} 啟動沙盒處理程序，已略過…", e.Message, dll);
             }
         }
     }
@@ -298,14 +306,14 @@ public partial class UnifiedLibManager
         var cts = new CancellationTokenSource();
         var thread = new Thread(() =>
         {
-            _logger.LogDebug("Starting thread for {module}", module.GetType().Name);
+            _logger.LogDebug("正在啟動 {module} 的執行緒", module.GetType().Name);
             var updatePacket = new EventUpdatePacket();
             while (!cts.IsCancellationRequested)
             {
                 Thread.Sleep(10); // 100Hz
                 _sandboxServer.SendData(updatePacket, port);
             }
-            _logger.LogDebug("Thread for {module} ended", module.GetType().Name);
+            _logger.LogDebug("{module} 的執行緒已結束", module.GetType().Name);
         });
         thread.Start();
 
@@ -334,7 +342,7 @@ public partial class UnifiedLibManager
 
     private async Task<bool> TeardownModuleSandboxed(ModuleRuntimeInfo module)
     {
-        _logger.LogInformation("Tearing down {module} ", module.ModuleClassName);
+        _logger.LogInformation("正在關閉 {module} ", module.ModuleClassName);
 
         _sendCoordinator.UnregisterModule(module.SandboxProcessPort);
         _sandboxServer.SendData(new EventTeardownPacket(), module.SandboxProcessPort);
@@ -346,12 +354,12 @@ public partial class UnifiedLibManager
 
         if (!(module.Process?.HasExited ?? true))
         {
-            _logger.LogDebug("Module process has not yet exited");
+            _logger.LogDebug("模組處理程序尚未結束");
             try
             {
                 if (!(module.Process?.WaitForExit(200) ?? false))
                 {
-                    _logger.LogDebug("Module {id} didn't exit gracefully. Forcing kill...", module.Process?.Id ?? -1);
+                    _logger.LogDebug("模組 {id} 未正常結束，正在強制終止…", module.Process?.Id ?? -1);
                     module.Process?.Kill(entireProcessTree: true);
 
                     if (!(module.Process?.WaitForExit(2000) ?? false))
@@ -370,7 +378,7 @@ public partial class UnifiedLibManager
                         }
                         else
                         {
-                            _logger.LogCritical("Process {id} is a zombie or stuck in Kernel I/O. Manual intervention required.", module.Process.Id);
+                            _logger.LogCritical("處理程序 {id} 已成殭屍或卡在核心 I/O，需要手動處理。", module.Process.Id);
                         }
                         return false;
                     }
@@ -379,18 +387,18 @@ public partial class UnifiedLibManager
             catch (System.ComponentModel.Win32Exception ex)
             {
                 // OpenProcessEx can fail with ACCESS_DENIED (e.g. process has higher privileges).
-                _logger.LogError($"Tried killing process with PID {module.Process.Id}. Got win32 error ({ex})");
+                _logger.LogError($"嘗試終止 PID {module.Process.Id} 的處理程序時發生 win32 錯誤 ({ex})");
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Tried killing process with PID {module.Process.Id}. Got exception ({ex.HResult}) {ex.Message}");
+                _logger.LogError($"嘗試終止 PID {module.Process.Id} 的處理程序時發生例外 ({ex.HResult}) {ex.Message}");
             }
         }
 
         if (module.UpdateThread?.IsAlive ?? false)
         {
             var moduleName = module.ModuleInformation?.Name ?? module.ModuleClassName ?? "Unknown";
-            _logger.LogDebug("Waiting for {module}'s thread to join...", moduleName);
+            _logger.LogDebug("正在等待 {module} 的執行緒結束…", moduleName);
             module.UpdateThread?.Join(500);
         }
 

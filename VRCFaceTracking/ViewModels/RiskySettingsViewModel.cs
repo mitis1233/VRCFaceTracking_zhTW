@@ -26,7 +26,7 @@ public partial class RiskySettingsViewModel(
     /// </summary>
     public void ForceReInit()
     {
-        logger.LogInformation("Reinitializing VRCFT...");
+        logger.LogInformation("正在重新初始化 VRCFT…");
         
         mainService.Teardown();
         
@@ -38,7 +38,7 @@ public partial class RiskySettingsViewModel(
     /// </summary>
     public void ResetVRCFT()
     {
-        logger.LogInformation("Resetting VRCFT...");
+        logger.LogInformation("正在重設 VRCFT…");
         
         // Create a file in the VRCFT folder called "reset"
         // This will cause the app to reset on the next launch
@@ -51,7 +51,7 @@ public partial class RiskySettingsViewModel(
     /// </summary>
     public void ResetAvatarOscManifests()
     {
-        logger.LogInformation("Resetting VRChat avatar configuration...");
+        logger.LogInformation("正在重設 VRChat 虛擬化身設定…");
         try
         {
             if (string.IsNullOrEmpty(VRChat.VRCOSCDirectory) || !Directory.Exists(VRChat.VRCOSCDirectory))
@@ -67,7 +67,7 @@ public partial class RiskySettingsViewModel(
         }
         catch (Exception e)
         {
-            logger.LogError(e, "Failed to reset VRChat avatar configuration! {Message}", e.Message);
+            logger.LogError(e, "重設 VRChat 虛擬化身設定失敗！{Message}", e.Message);
         }
     }
 }

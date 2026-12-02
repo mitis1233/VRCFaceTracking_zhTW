@@ -47,7 +47,7 @@ public class HttpHandler(IOscTarget oscTarget, ILogger<HttpHandler> logger) : ID
             };
             respStr = hostInfo.ToString();
             OnHostInfoQueried();
-            logger.LogDebug($"Responding to oscquery host info request with {respStr}");
+            logger.LogDebug($"以 {respStr} 回應 oscquery 主機資訊請求");
         }
         else
         {

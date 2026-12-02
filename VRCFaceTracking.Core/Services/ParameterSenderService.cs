@@ -1,4 +1,5 @@
 using VRCFaceTracking.Core.Contracts;
+using VRCFaceTracking.Core.Models;
 using VRCFaceTracking.Core.Models.ParameterDefinition;
 using VRCFaceTracking.Core.OSC;
 using VRCFaceTracking.Core.Params.Data;
@@ -14,6 +15,7 @@ public class ParameterSenderService
 
     private readonly OscSendService _sendService;
     private readonly UnifiedTrackingMutator _mutator; // We don't use this but we do want DI to run its constructor
+    private readonly OscPassthroughSettings _passthrough;
 
     private readonly SemaphoreSlim _flushLock = new(1, 1);
 
@@ -31,15 +33,16 @@ public class ParameterSenderService
             Clear();
             foreach (var parameter in UnifiedTracking.AllParameters)
             {
-                parameter.ResetParam(Array.Empty<IParameterDefinition>(), new NullAvatarDef("Always Relevant", "alwaysrelevant"));
+                parameter.ResetParam(Array.Empty<IParameterDefinition>(), new NullAvatarDef("永遠相關", "alwaysrelevant"));
             }
         }
     }
 
-    public ParameterSenderService(OscSendService sendService, UnifiedTrackingMutator mutator)
+    public ParameterSenderService(OscSendService sendService, UnifiedTrackingMutator mutator, OscPassthroughSettings passthrough)
     {
         _sendService = sendService;
         _mutator = mutator;
+        _passthrough = passthrough;
     }
 
     public static void Enqueue(OscMessage message)
@@ -58,6 +61,31 @@ public class ParameterSenderService
         }
     }
 
+    private OscMessage[] SuppressForwardedCategories(OscMessage[] messages)
+    {
+        // 只有「該類資料真的有從直輸進來」時才壓掉自己的資料；
+        // 沒有資料輸入（或綁定失敗）時，本軟體自己的資料照常輸出。
+        if (!_passthrough.Enabled)
+        {
+            return messages;
+        }
+
+        var dropEye = _passthrough.ForwardEye && _passthrough.IsEyeActive;
+        var dropFace = _passthrough.ForwardFace && _passthrough.IsFaceActive;
+        if (!dropEye && !dropFace)
+        {
+            return messages;
+        }
+
+        return messages
+            .Where(m =>
+            {
+                if (m.IsDisposed || m.Address == null) return true;
+                return OscPassthroughFilter.IsEyeAddress(m.Address) ? !dropEye : !dropFace;
+            })
+            .ToArray();
+    }
+
     public async Task FlushAsync(CancellationToken cancellationToken)
     {
         await _flushLock.WaitAsync(cancellationToken);
@@ -70,6 +98,11 @@ public class ParameterSenderService
                 messages = SendQueue.ToArray();
                 SendQueue.Clear();
             }
+
+            // 直輸模式：該類資料已經由其他軟體提供並轉發，本軟體自己的同類資料就不再輸出，
+            // 否則兩邊會同時對同一個虛擬化身寫入同一批參數、數值互相打架。
+            messages = SuppressForwardedCategories(messages);
+            if (messages.Length == 0) return;
 
             await _sendService.Send(messages, cancellationToken);
         }

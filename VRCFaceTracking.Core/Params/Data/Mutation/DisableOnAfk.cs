@@ -8,7 +8,9 @@ internal class DisableOnAfk : TrackingMutation
 {
     public override string Name => "Disable FT on AFK";
 
-    public override string Description => "When enabled, stops sending FT messages to VRChat when AFK is detected.";
+    public override string DisplayName => "離開時停用臉部追蹤";
+
+    public override string Description => "啟用後，偵測到離開電腦（AFK）時會停止向 VRChat 傳送臉部追蹤訊息。";
 
     public override MutationPriority Step => MutationPriority.Postprocessor; // post-process because we're completely overriding the data with 0s.
 

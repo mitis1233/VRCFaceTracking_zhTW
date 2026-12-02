@@ -10,7 +10,10 @@ namespace VRCFaceTracking.Services;
 
 public class ModuleDataService : IModuleDataService
 {
-    private IEnumerable<InstallableTrackingModule>? _remoteModules;
+    // 共用同一個進行中的請求：啟動時的更新檢查與「模組庫」頁面不會各打一次 API；
+    // 失敗（空清單）時不快取，下次再重試，避免離線啟動後整個執行期間模組庫都是空的
+    private Task<List<InstallableTrackingModule>>? _remoteModulesTask;
+    private readonly object _remoteModulesLock = new();
     private readonly Dictionary<Guid, int> _ratingCache = new();
 
     private readonly IIdentityService _identityService;
@@ -25,9 +28,11 @@ public class ModuleDataService : IModuleDataService
         _logger = logger;
         _httpClient = HappyEyeballsHttp.CreateHttpClient();
         _httpClient.BaseAddress = new Uri(BaseUrl);
+        // 預設逾時是 100 秒，網路不通時會讓依賴它的流程卡很久
+        _httpClient.Timeout = TimeSpan.FromSeconds(15);
     }
 
-    private async Task<IEnumerable<InstallableTrackingModule>> AllModules()
+    private async Task<List<InstallableTrackingModule>> AllModules()
     {
         try
         {
@@ -39,20 +44,37 @@ public class ModuleDataService : IModuleDataService
             }
             
             var content = await response.Content.ReadAsStringAsync();
-            return await Json.ToObjectAsync<List<InstallableTrackingModule>>(content);
+            return await Json.ToObjectAsync<List<InstallableTrackingModule>>(content) ?? new List<InstallableTrackingModule>();
         }
         catch (Exception e)
         {
-            _logger.LogWarning("Exception trying to get modules from module registry: {e}", e.Message);
+            _logger.LogWarning("從模組庫取得模組時發生例外：{e}", e.Message);
             return new List<InstallableTrackingModule>();
         }
     }
 
     public async Task<IEnumerable<InstallableTrackingModule>> GetRemoteModules()
     {
-        _remoteModules ??= new List<InstallableTrackingModule>(await AllModules());
-        
-        return new List<InstallableTrackingModule>(_remoteModules);
+        Task<List<InstallableTrackingModule>> task;
+        lock (_remoteModulesLock)
+        {
+            task = _remoteModulesTask ??= AllModules();
+        }
+
+        var modules = await task;
+
+        if (modules.Count == 0)
+        {
+            lock (_remoteModulesLock)
+            {
+                if (ReferenceEquals(_remoteModulesTask, task))
+                {
+                    _remoteModulesTask = null;
+                }
+            }
+        }
+
+        return new List<InstallableTrackingModule>(modules);
     }
 
     public async Task IncrementDownloadsAsync(TrackingModuleMetadata moduleMetadata)
@@ -68,7 +90,7 @@ public class ModuleDataService : IModuleDataService
             return;
         }
 
-        _logger.LogError("Failed to increment downloads for {ModuleId}. Status code: {StatusCode}", moduleMetadata.ModuleId, response.StatusCode);
+        _logger.LogError("無法增加 {ModuleId} 的下載次數。狀態碼：{StatusCode}", moduleMetadata.ModuleId, response.StatusCode);
     }
 
     public IEnumerable<InstallableTrackingModule> GetLegacyModules()
@@ -86,7 +108,7 @@ public class ModuleDataService : IModuleDataService
             DllFileName = Path.GetFileName(moduleDll),
             ModuleId = Guid.Empty,
             ModuleName = Path.GetFileNameWithoutExtension(moduleDll),
-            ModuleDescription = "Legacy module",
+            ModuleDescription = "舊版模組",
             AuthorName = "Local",
             ModulePageUrl = "file:///" + Path.GetDirectoryName(moduleDll)
         });
@@ -98,7 +120,7 @@ public class ModuleDataService : IModuleDataService
         {
             if (_ratingCache.TryGetValue(moduleMetadata.ModuleId, out var async))
             {
-                _logger.LogDebug("Rating for {ModuleId} was cached as {Rating}", moduleMetadata.ModuleId, async);
+                _logger.LogDebug("{ModuleId} 的評分已快取為 {Rating}", moduleMetadata.ModuleId, async);
                 return async;
             }
 
@@ -115,19 +137,19 @@ public class ModuleDataService : IModuleDataService
             // Deserialize the input content but extract the Rating property. Be careful though, we might 404 if the user hasn't rated the module yet.
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                _logger.LogDebug("Failed to get user rating for module {ModuleId}", moduleMetadata.ModuleId);
+                _logger.LogDebug("無法取得模組 {ModuleId} 的使用者評分", moduleMetadata.ModuleId);
                 return null;
             }
 
             var ratingResponse = await Json.ToObjectAsync<RatingObject>(await response.Content.ReadAsStringAsync());
             
-            _logger.LogDebug("Rating for {ModuleId} was {Rating}. Caching...", moduleMetadata.ModuleId, ratingResponse.Rating);
+            _logger.LogDebug("{ModuleId} 的評分為 {Rating}，正在快取…", moduleMetadata.ModuleId, ratingResponse.Rating);
             _ratingCache[moduleMetadata.ModuleId] = ratingResponse.Rating;
             return ratingResponse.Rating;
         }
         catch (Exception e)
         {
-            _logger.LogWarning("Failed to get user rating for module {ModuleId}. Exception: {Exception}", moduleMetadata.ModuleId, e.Message);
+            _logger.LogWarning("無法取得模組 {ModuleId} 的使用者評分。例外：{Exception}", moduleMetadata.ModuleId, e.Message);
             return null;
         }
     }
@@ -149,17 +171,17 @@ public class ModuleDataService : IModuleDataService
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                _logger.LogError("Failed to set rating for {ModuleId} to {Rating}. Status code: {StatusCode}",
+                _logger.LogError("無法將 {ModuleId} 的評分設為 {Rating}。狀態碼：{StatusCode}",
                     moduleMetadata.ModuleId, rating, response.StatusCode);
                 return;
             }
 
-            _logger.LogDebug("Rating for {ModuleId} was set to {Rating}. Caching...", moduleMetadata.ModuleId, rating);
+            _logger.LogDebug("{ModuleId} 的評分已設為 {Rating}，正在快取…", moduleMetadata.ModuleId, rating);
             _ratingCache[moduleMetadata.ModuleId] = rating;
         }
         catch (Exception e)
         {
-            _logger.LogWarning("Failed to set rating for module {ModuleId}. Exception: {Exception}", moduleMetadata.ModuleId, e.Message);
+            _logger.LogWarning("無法設定模組 {ModuleId} 的評分。例外：{Exception}", moduleMetadata.ModuleId, e.Message);
         }
     }
 
@@ -191,7 +213,7 @@ public class ModuleDataService : IModuleDataService
             }
             catch (Exception e)
             {
-                _logger.LogError(e, "Failed to deserialize module.json for {ModuleFolder}", moduleFolder);
+                _logger.LogError(e, "無法解析 {ModuleFolder} 的 module.json", moduleFolder);
             }
         }
 

@@ -31,22 +31,22 @@ public class MainStandalone : IMainService
 
     public async Task Teardown()
     {
-        _logger.LogInformation("VRCFT Standalone Exiting!");
+        _logger.LogInformation("VRCFT 獨立版正在結束！");
         await _mutator.Save();
 
         await _libManager.TeardownAllModules();
 
         if (OperatingSystem.IsWindows())
         {
-            _logger.LogDebug("Resetting our time end period...");
+            _logger.LogDebug("正在重設計時器週期…");
             var timeEndRes = Utils.TimeEndPeriod(1);
             if (timeEndRes != 0)
             {
-                _logger.LogWarning($"TimeEndPeriod failed with HRESULT {timeEndRes}");
+                _logger.LogWarning($"TimeEndPeriod 失敗，HRESULT：{timeEndRes}");
             }
         }
 
-        _logger.LogDebug("Teardown complete. Awaiting exit...");
+        _logger.LogDebug("關閉完成，等待結束…");
     }
 
     public Task InitializeAsync()
@@ -58,12 +58,12 @@ public class MainStandalone : IMainService
 
         if (isWindows && VRChat.ForceEnableOsc()) // If osc was previously not enabled
         {
-            _logger.LogWarning("VRCFT detected OSC was disabled and automatically enabled it.");
+            _logger.LogWarning("VRCFT 偵測到 OSC 已被停用，並已自動啟用。");
             // If we were launched after VRChat
             if (VRChat.IsVrChatRunning())
                 _logger.LogError(
-                    "However, VRChat was running while this change was made.\n" +
-                    "If parameters do not update, please restart VRChat or manually enable OSC yourself in your avatar's expressions menu.");
+                    "不過，此變更發生時 VRChat 正在執行。\n" +
+                    "若參數沒有更新，請重新啟動 VRChat，或自行在虛擬化身的表情選單中手動啟用 OSC。");
         }
 
         _mutator.Load();

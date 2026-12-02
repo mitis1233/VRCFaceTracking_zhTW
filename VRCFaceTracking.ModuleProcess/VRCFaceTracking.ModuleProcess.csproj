@@ -5,6 +5,9 @@
     <TargetPlatformMinVersion>$(VftTargetPlatformMinVersion)</TargetPlatformMinVersion>
     <RootNamespace>VRCFaceTracking.ModuleProcess</RootNamespace>
     <SelfContained>true</SelfContained>
+    <!-- 每個模組都是一個獨立的處理程序，每次都是冷啟動，ReadyToRun 對它的效果最明顯 -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.CommandLine" />

@@ -9,7 +9,7 @@ using VRCFaceTracking.Core.Params.Expressions;
 namespace VRCFaceTracking.Core.Params.Data.Mutation;
 public class ParameterAdjustment : TrackingMutation
 {
-    [MutationButton("Reset Values")]
+    [MutationButton("重設數值")]
     public void Reset()
     {
         for (int i = 0; i < (int)UnifiedExpressions.Max; i++)
@@ -17,44 +17,46 @@ public class ParameterAdjustment : TrackingMutation
         }
     }
 
-    [MutationProperty("Eyebrow Raiser")] public (float, float) eyeBrowRaiser = new(0, 1);
-    [MutationProperty("Eyebrow Lowerer")] public (float, float) eyeBrowLower = new(0, 1);
-    [MutationProperty("Eye Squint")] public (float, float) eyeSquint = new(0, 1);
-    [MutationProperty("Eye Wide")] public (float, float) eyeWide = new(0, 1);
-    [MutationProperty("Cheek")] public (float, float) cheekPuffSuck = new(0, 1);
-    [MutationProperty("Cheek Squint")] public (float, float) cheekSquint = new(0, 1);
-    [MutationProperty("Jaw")] public (float, float) jawOpen = new(0, 1);
-    [MutationProperty("MouthClosed")] public (float, float) mouthClosed = new(0, 1);
-    [MutationProperty("Jaw Sideways")] public (float, float) jawX = new(0, 1);
-    [MutationProperty("Jaw Forward / Backward")] public (float, float) jawZ = new(0, 1);
-    [MutationProperty("Lip Funnel")] public (float, float) lipFunnel = new(0, 1);
-    [MutationProperty("Lip Suck")] public (float, float) lipSuck = new(0, 1);
-    [MutationProperty("Lip Pucker")] public (float, float) lipPucker = new(0, 1);
-    [MutationProperty("Mouth Open")] public (float, float) mouthOpener = new(0, 1);
-    [MutationProperty("Mouth Smile")] public (float, float) mouthSmile = new(0, 1);
-    [MutationProperty("Mouth Frown")] public (float, float) mouthFrown = new(0, 1);
-    [MutationProperty("Mouth Stretch")] public (float, float) mouthStretch = new(0, 1);
-    [MutationProperty("Mouth Tightener")] public (float, float) mouthTightener = new(0, 1);
-    [MutationProperty("Mouth Press")] public (float, float) mouthPress = new(0, 1);
-    [MutationProperty("Mouth Sideways")] public (float, float) mouthX = new(0, 1);
-    [MutationProperty("Mouth Raiser")] public (float, float) mouthRaiser = new(0, 1);
-    [MutationProperty("Nose")] public (float, float) nose = new(0, 1);
-    [MutationProperty("Nose Sneer")] public (float, float) noseSneer = new(0, 1);
-    [MutationProperty("Neck")] public (float, float) neck = new(0, 1);
-    [MutationProperty("Tongue Out")] public (float, float) tongueOut = new(0, 1);
-    [MutationProperty("Tongue Directions")] public (float, float) tongueMove = new(0, 1);
-    [MutationProperty("Tongue Miscellaneous")] public (float, float) tongueOther = new(0, 1);
+    [MutationProperty("眉毛上揚")] public (float, float) eyeBrowRaiser = new(0, 1);
+    [MutationProperty("眉毛下壓")] public (float, float) eyeBrowLower = new(0, 1);
+    [MutationProperty("眼睛瞇起")] public (float, float) eyeSquint = new(0, 1);
+    [MutationProperty("眼睛睜大")] public (float, float) eyeWide = new(0, 1);
+    [MutationProperty("臉頰")] public (float, float) cheekPuffSuck = new(0, 1);
+    [MutationProperty("臉頰擠壓")] public (float, float) cheekSquint = new(0, 1);
+    [MutationProperty("下顎")] public (float, float) jawOpen = new(0, 1);
+    [MutationProperty("嘴巴閉合")] public (float, float) mouthClosed = new(0, 1);
+    [MutationProperty("下顎左右")] public (float, float) jawX = new(0, 1);
+    [MutationProperty("下顎前後")] public (float, float) jawZ = new(0, 1);
+    [MutationProperty("嘴唇漏斗")] public (float, float) lipFunnel = new(0, 1);
+    [MutationProperty("嘴唇內縮")] public (float, float) lipSuck = new(0, 1);
+    [MutationProperty("嘟嘴")] public (float, float) lipPucker = new(0, 1);
+    [MutationProperty("張嘴")] public (float, float) mouthOpener = new(0, 1);
+    [MutationProperty("微笑")] public (float, float) mouthSmile = new(0, 1);
+    [MutationProperty("嘴角下垂")] public (float, float) mouthFrown = new(0, 1);
+    [MutationProperty("嘴巴拉伸")] public (float, float) mouthStretch = new(0, 1);
+    [MutationProperty("嘴巴收緊")] public (float, float) mouthTightener = new(0, 1);
+    [MutationProperty("嘴唇緊壓")] public (float, float) mouthPress = new(0, 1);
+    [MutationProperty("嘴巴左右")] public (float, float) mouthX = new(0, 1);
+    [MutationProperty("嘴巴上提")] public (float, float) mouthRaiser = new(0, 1);
+    [MutationProperty("鼻子")] public (float, float) nose = new(0, 1);
+    [MutationProperty("鼻子嫌惡")] public (float, float) noseSneer = new(0, 1);
+    [MutationProperty("脖子")] public (float, float) neck = new(0, 1);
+    [MutationProperty("吐舌")] public (float, float) tongueOut = new(0, 1);
+    [MutationProperty("舌頭方向")] public (float, float) tongueMove = new(0, 1);
+    [MutationProperty("舌頭其他")] public (float, float) tongueOther = new(0, 1);
 
-    [MutationProperty("Head Rotation (Side-to-Side)")] public (float, float) headRotationYaw = new(-1, 1);
-    [MutationProperty("Head Rotation (Up-Down Tilt)")] public (float, float) headRotationPitch = new(-1, 1);
-    [MutationProperty("Head Rotation (Side Tilt)")] public (float, float) headRotationRoll = new(-1, 1);
-    [MutationProperty("Head Position (Side-to-Side)")] public (float, float) headPositionX = new(-1, 1);
-    [MutationProperty("Head Position (Up-Down)")] public (float, float) headPositionY = new(-1, 1);
-    [MutationProperty("Head Position (Forward-Back)")] public (float, float) headPositionZ = new(-1, 1);
+    [MutationProperty("頭部旋轉（左右轉動）")] public (float, float) headRotationYaw = new(-1, 1);
+    [MutationProperty("頭部旋轉（上下傾斜）")] public (float, float) headRotationPitch = new(-1, 1);
+    [MutationProperty("頭部旋轉（側向傾斜）")] public (float, float) headRotationRoll = new(-1, 1);
+    [MutationProperty("頭部位置（左右）")] public (float, float) headPositionX = new(-1, 1);
+    [MutationProperty("頭部位置（上下）")] public (float, float) headPositionY = new(-1, 1);
+    [MutationProperty("頭部位置（前後）")] public (float, float) headPositionZ = new(-1, 1);
 
     public override string Name => "Parameter Adjustment";
 
-    public override string Description => "Adjust VRCFaceTracking Parameters.";
+    public override string DisplayName => "參數調整";
+
+    public override string Description => "調整 VRCFaceTracking 參數。";
 
     public override MutationPriority Step => MutationPriority.None;
 

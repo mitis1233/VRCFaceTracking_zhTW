@@ -25,6 +25,10 @@ public abstract partial class TrackingMutation
     public abstract string Name { get; }
     [JsonIgnore]
     public abstract string Description { get; }
+
+    // 顯示用名稱；Name 作為設定檔儲存鍵，不可翻譯
+    [JsonIgnore]
+    public virtual string DisplayName => Name;
     public abstract MutationPriority Step { get; }
     [JsonIgnore]
     public ObservableCollection<IMutationComponent> Components { get; set; }
@@ -70,5 +74,11 @@ public abstract partial class TrackingMutation
         }
     }
 
-    public async Task Save() => await LocalSettingsService.SaveSettingAsync(Name, this, true);
+    public async Task Save()
+    {
+        // 從 LocalSettings.json 反序列化時 IsActive 會被設定，但此時 LocalSettingsService 尚未指派（JsonIgnore），
+        // 直接呼叫會造成 NullReferenceException；尚未初始化完成時略過儲存即可。
+        if (LocalSettingsService == null) return;
+        await LocalSettingsService.SaveSettingAsync(Name, this, true);
+    }
 }

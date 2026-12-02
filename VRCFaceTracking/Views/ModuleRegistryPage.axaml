@@ -22,7 +22,7 @@
                                        VerticalAlignment="Center" Opacity="0.55" Margin="0,0,8,0" />
                         <TextBox Grid.Column="1"
                                  Text="{Binding SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Watermark="Search modules"
+                                 Watermark="搜尋模組"
                                  FontSize="13"
                                  BorderThickness="0"
                                  Background="Transparent"
@@ -33,7 +33,7 @@
 
                 <Button Grid.Column="1"
                         Click="Button_OnClick"
-                        ToolTip.Tip="Install from .zip"
+                        ToolTip.Tip="從 .zip 安裝"
                         Width="32" Height="32"
                         Margin="6,0,0,0"
                         Padding="0"
@@ -69,7 +69,7 @@
                                 <Border Grid.Column="1" CornerRadius="4" Padding="6,2"
                                         Margin="8,0,0,0" VerticalAlignment="Center"
                                         x:Name="StateBadge">
-                                    <TextBlock FontSize="11" Text="{Binding InstallationState, Mode=OneWay}" />
+                                    <TextBlock FontSize="11" Text="{Binding InstallationState, Mode=OneWay, Converter={StaticResource InstallStateTextConverter}}" />
                                 </Border>
                             </Grid>
                         </DataTemplate>
@@ -106,11 +106,11 @@
                                 x:Name="InstallButton"
                                 Classes="accent"
                                 Click="InstallButton_Click"
-                                Content="Install" />
+                                Content="安裝" />
                             <Button
                                 x:Name="UninstallButton"
                                 Click="UninstallButton_Click"
-                                Content="Uninstall" />
+                                Content="解除安裝" />
                         </StackPanel>
 
                         <Separator />

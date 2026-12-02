@@ -69,11 +69,11 @@ public class OscRecvService : BackgroundService
     {
         if (!Equals(endpoint.Address, IPAddress.Loopback))
         {
-            _logger.LogError("Cannot bind to non-loopback IP");
+            _logger.LogError("無法綁定到非迴路 IP");
             return null;
         }
         
-        _logger.LogInformation($"Updating osc recv target to {endpoint}");
+        _logger.LogInformation($"正在將 OSC 接收目標更新為 {endpoint}");
         _cts.Cancel();
         _recvSocket?.Close();
         _oscTarget.IsConnected = false;
@@ -84,12 +84,12 @@ public class OscRecvService : BackgroundService
         {
             _recvSocket.Bind(endpoint);
             _oscTarget.IsConnected = true;
-            _logger.LogInformation($"Successfully connected to remote endpoint at {_recvSocket.LocalEndPoint}");
+            _logger.LogInformation($"已成功連線至遠端端點 {_recvSocket.LocalEndPoint}");
             return (IPEndPoint)_recvSocket.LocalEndPoint;
         }
         catch (Exception ex)
         {
-            _logger.LogWarning($"Could not bind to recv endpoint: {endpoint}. {ex.Message}");
+            _logger.LogWarning($"無法綁定到接收端點：{endpoint}。{ex.Message}");
         }
         finally
         {
@@ -135,7 +135,7 @@ public class OscRecvService : BackgroundService
                     continue;
                 }
 
-                _logger.LogError("Error encountered in OSC Receive thread: {e}", e);
+                _logger.LogError("OSC 接收執行緒發生錯誤：{e}", e);
                 SentrySdk.CaptureException(e, scope => scope.SetExtra("recvBuffer", _recvBuffer));
             }
         }

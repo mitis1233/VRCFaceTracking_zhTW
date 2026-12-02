@@ -9,11 +9,28 @@ public class OpenVRService(ILogger<OpenVRService> logger)
 {
     private CVRSystem? _system;
 
+    // 啟動時會在背景初始化，設定頁也可能同時呼叫；加鎖並且已初始化就直接返回，避免重複 Init / 重複註冊資訊清單
+    private readonly object _initLock = new();
+    private volatile bool _isInitialized;
+
     public bool Initialize()
     {
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
             return false;
+        }
+
+        lock (_initLock)
+        {
+            return InitializeLocked();
+        }
+    }
+
+    private bool InitializeLocked()
+    {
+        if (_isInitialized)
+        {
+            return true;
         }
 
         try
@@ -23,7 +40,7 @@ public class OpenVRService(ILogger<OpenVRService> logger)
 
             if (error != EVRInitError.None)
             {
-                logger.LogWarning("Failed to initialize OpenVR: {0}", error);
+                logger.LogWarning("初始化 OpenVR 失敗：{0}", error);
                 IsInitialized = false;
                 return false;
             }
@@ -39,18 +56,18 @@ public class OpenVRService(ILogger<OpenVRService> logger)
             var manifestRegisterResult = OpenVR.Applications.AddApplicationManifest(fullManifestPath, false);
             if (manifestRegisterResult != EVRApplicationError.None)
             {
-                logger.LogWarning("Failed to register manifest: {0}", manifestRegisterResult);
+                logger.LogWarning("註冊資訊清單失敗：{0}", manifestRegisterResult);
                 IsInitialized = false;
                 return false;
             }
 
-            logger.LogInformation("Successfully initialized OpenVR");
+            logger.LogInformation("OpenVR 初始化成功");
             IsInitialized = true;
             return true;
         }
         catch (Exception ex) when (ex is DllNotFoundException or BadImageFormatException or TypeInitializationException)
         {
-            logger.LogWarning("OpenVR native library not available: {Message}", ex.Message);
+            logger.LogWarning("無法使用 OpenVR 原生函式庫：{Message}", ex.Message);
             IsInitialized = false;
             return false;
         }
@@ -62,7 +79,11 @@ public class OpenVRService(ILogger<OpenVRService> logger)
             Initialize();
     }
 
-    public bool IsInitialized { get; private set; }
+    public bool IsInitialized
+    {
+        get => _isInitialized;
+        private set => _isInitialized = value;
+    }
 
     public bool AutoStart
     {
@@ -81,7 +102,7 @@ public class OpenVRService(ILogger<OpenVRService> logger)
         {
             if (!IsInitialized && !Initialize())
             {
-                logger.LogWarning("Failed to set AutoStart preference. OpenVR couldn't be initialized.");
+                logger.LogWarning("設定自動啟動失敗，OpenVR 無法初始化。");
                 return;
             }
 
@@ -89,11 +110,11 @@ public class OpenVRService(ILogger<OpenVRService> logger)
             {
                 var result = OpenVR.Applications.SetApplicationAutoLaunch("benaclejames.vrcft", value);
                 if (result != EVRApplicationError.None)
-                    logger.LogError("Failed to set auto launch: {0}", result);
+                    logger.LogError("設定自動啟動失敗：{0}", result);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Exception setting auto launch");
+                logger.LogError(ex, "設定自動啟動時發生例外");
             }
         }
     }

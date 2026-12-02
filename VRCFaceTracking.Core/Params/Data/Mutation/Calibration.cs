@@ -15,21 +15,21 @@ namespace VRCFaceTracking.Core.Params.Data.Mutation;
 public class Calibration : TrackingMutation
 {
 #if DEBUG
-    [MutationProperty("[DEBUG] Window Size")]
+    [MutationProperty("[除錯] 視窗大小")]
 #endif
     public static int points = 64;
 #if DEBUG
-    [MutationProperty("[DEBUG] Step Delta")]
+    [MutationProperty("[除錯] 步進差值")]
 #endif
     public static float sDelta = 0.15f; // prevents noisy or unintended data from being included in data set
 #if DEBUG
-    [MutationProperty("[DEBUG] Calibration Delta")]
+    [MutationProperty("[除錯] 校正差值")]
 #endif
     public static float cDelta = 0.1f; // prevents noisy or unintended data from being included in data set
-    [MutationProperty("Calibration Blend", true)]
+    [MutationProperty("校正混合", true)]
     public float calibrationBlend = 1f;
 
-    [MutationProperty("Continuous Calibration", true)]
+    [MutationProperty("持續校正", true)]
     public bool continuousCalibration = false;
 
     public class CalibrationParameter
@@ -57,7 +57,7 @@ public class Calibration : TrackingMutation
                 }
                 else if (!finished)
                 {
-                    logger.LogDebug($"Data saturated window: {name}.");
+                    logger.LogDebug($"資料已使視窗飽和：{name}。");
                     finished = true;
                 }
                 dataPoints[_rollingIndex] = currentValue;
@@ -144,7 +144,9 @@ public class Calibration : TrackingMutation
     public CalibrationData calData;
 
     public override string Name => "Calibration";
-    public override string Description => "Normalizes tracking data.";
+
+    public override string DisplayName => "校正";
+    public override string Description => "將追蹤資料正規化。";
     public override MutationPriority Step => MutationPriority.Preprocessor;
     public override bool IsSaved => true;
 
@@ -169,22 +171,22 @@ public class Calibration : TrackingMutation
     }
 
 #if DEBUG
-    [MutationButton("[DEBUG] Log Data")]
+    [MutationButton("[除錯] 記錄資料")]
     public void LogData()
     {
-        Logger.LogInformation("Logging Calibration data:" +
-                             $" delta: {sDelta}" +
-                             $" points: {points}");
+        Logger.LogInformation("記錄校正資料：" +
+                             $" 差值：{sDelta}" +
+                             $" 資料點：{points}");
         for (int i = 0; i < calData.Shapes.Length; i++)
         {
             Logger.LogInformation($"{(UnifiedExpressions)i}" +
-                                  $"\n  max value: {calData.Shapes[i].max}" +
-                                  $"\n  raw value: {UnifiedTracking.Data.Shapes[i].Weight}" +
-                                  $"\n  weighted value: {calData.Shapes[i].CalculateParameter(UnifiedTracking.Data.Shapes[i].Weight, calibrationBlend)}");
+                                  $"\n  最大值：{calData.Shapes[i].max}" +
+                                  $"\n  原始值：{UnifiedTracking.Data.Shapes[i].Weight}" +
+                                  $"\n  加權值：{calData.Shapes[i].CalculateParameter(UnifiedTracking.Data.Shapes[i].Weight, calibrationBlend)}");
         }
     }
 #endif
 
-    [MutationButton("Reset Calibration")]
+    [MutationButton("重設校正")]
     public void ClearData() => calData.Clear();
 }

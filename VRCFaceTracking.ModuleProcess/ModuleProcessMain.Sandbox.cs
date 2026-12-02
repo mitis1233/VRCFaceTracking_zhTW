@@ -36,12 +36,12 @@ public partial class ModuleProcessMain
         Client.OnReceiveShouldBeQueued += QueueReceiveEvent;
         Client.OnPacketReceivedCallback += OnClientPacketReceived;
 
-        Logger.LogInformation("Connecting to Sandbox Server");
+        Logger.LogInformation("正在連線至沙盒伺服器");
         Client.Connect(modulePath);
 
         _connectionTimer = new Timer(_ =>
         {
-            Logger.LogWarning("No packets received for {timeout}s, assuming connection lost", CONNECTION_TIMEOUT);
+            Logger.LogWarning("已有 {timeout} 秒未收到封包，判定連線中斷", CONNECTION_TIMEOUT);
             System.Diagnostics.Process.GetCurrentProcess().Kill();
         }, null, TimeSpan.FromSeconds(CONNECTION_TIMEOUT), Timeout.InfiniteTimeSpan);
     }
@@ -97,12 +97,12 @@ public partial class ModuleProcessMain
         }
         catch (MissingMethodException)
         {
-            Logger.LogError("{moduleName} does not properly implement ExtTrackingModule. Skipping.", DefModuleAssembly.GetType().Name);
+            Logger.LogError("{moduleName} 未正確實作 ExtTrackingModule，已略過。", DefModuleAssembly.GetType().Name);
             return;
         }
         catch (Exception e)
         {
-            Logger.LogError("Exception initializing {module}. Skipping. {e}", DefModuleAssembly.GetType().Name, e);
+            Logger.LogError("初始化 {module} 時發生例外，已略過。{e}", DefModuleAssembly.GetType().Name, e);
             return;
         }
 
@@ -131,7 +131,7 @@ public partial class ModuleProcessMain
 
     private static void HandleTeardown()
     {
-        Logger.LogInformation("Received Teardown packet");
+        Logger.LogInformation("已收到關閉封包");
         DefModuleAssembly._updateCts?.Cancel();
         try
         {
@@ -139,17 +139,17 @@ public partial class ModuleProcessMain
         }
         catch (Exception e)
         {
-            Logger.LogWarning("Tracking module failed to cleanly shut down.");
+            Logger.LogWarning("追蹤模組未能正常關閉。");
             Logger.LogError(e.ToString());
         }
 
-        Logger.LogInformation("Cancelled Update Threads");
+        Logger.LogInformation("已取消更新執行緒");
 
         // Ack teardown so VRCFT doesn't force-kill us, then flush.
         Client.SendData(new ReplyTeardownPacket());
         Client.SendAllPendingPackets();
 
-        Logger.LogInformation("Sent teardown ACK");
+        Logger.LogInformation("已傳送關閉 ACK");
         Environment.Exit(ModuleProcessExitCodes.OK);
     }
 

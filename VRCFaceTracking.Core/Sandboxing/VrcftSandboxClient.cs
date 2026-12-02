@@ -45,14 +45,14 @@ public class VrcftSandboxClient : UdpFullDuplex
         Port = ( ( IPEndPoint )_receivingUdpClient.Client.LocalEndPoint ).Port;
 
 
-        _logger.LogInformation($"Starting sandbox process on port {Port}...");
+        _logger.LogInformation($"正在於連接埠 {Port} 啟動沙盒處理程序…");
     }
 
     public void Connect(in string modulePath)
     {
         var handshakePkt = new HandshakePacket();
         handshakePkt.ModulePath = modulePath;
-        _logger.LogInformation($"Attempting to connect to server...");
+        _logger.LogInformation($"正在嘗試連線至伺服器…");
         SendData(handshakePkt, _serverEndpoint);
         // Take the lower bound of packet rate we can fit through the network
         _maxPacketSizeBytes = Math.Min(_receivingUdpClient.Client.ReceiveBufferSize, _receivingUdpClient.Client.SendBufferSize);
@@ -87,7 +87,7 @@ public class VrcftSandboxClient : UdpFullDuplex
                 var handshakePacket = (HandshakePacket) packet;
                 if ( handshakePacket.IsValid )
                 {
-                    _logger.LogInformation($"Received ACK from host on port {endpoint.Port}. Handshake done.");
+                    _logger.LogInformation($"已從連接埠 {endpoint.Port} 的主機收到 ACK，交握完成。");
                     _isConnected = true;
                     SendAllPendingPackets();
                 }

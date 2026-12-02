@@ -7,6 +7,10 @@
     <ApplicationIcon>Assets/WindowIcon.ico</ApplicationIcon>
     <AppxBundlePlatforms>x86|x64</AppxBundlePlatforms>
     <SelfContained>true</SelfContained>
+    <!-- 冷啟動優化：發佈時預先編譯（ReadyToRun），省掉絕大部分啟動時的 JIT。需指定 -r（CI 本來就有）。 -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+    <!-- 啟動階段不需要 PGO 的額外插樁成本 -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <ItemGroup>

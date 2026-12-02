@@ -68,7 +68,7 @@ public class OscSendService
         }
         catch (SocketException ex)
         {
-            _logger.LogWarning($"Failed to bind to sender endpoint: {endpoint}. {ex.Message}");
+            _logger.LogWarning($"無法綁定到傳送端點：{endpoint}。{ex.Message}");
         }
         finally
         {
@@ -81,7 +81,7 @@ public class OscSendService
         var nextByteIndex =await  message.Encode(_sendBuffer, ct);
         if (nextByteIndex > 4096)
         {
-            _logger.LogError("OSC message too large to send! Skipping this batch of messages.");
+            _logger.LogError("OSC 訊息過大無法傳送！已略過這批訊息。");
             return;
         }
 
