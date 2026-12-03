@@ -211,7 +211,7 @@ fn sending_to_nobody_does_not_stop_the_engine() {
 #[test]
 fn c_abi_roundtrip() {
     assert_eq!(vrcft_pt_abi_version(), PT_ABI_VERSION);
-    assert_eq!(vrcft_pt_stats_size(), 48);
+    assert_eq!(vrcft_pt_stats_size(), 56);
 
     let in_port = free_port();
     let out_port = free_port();

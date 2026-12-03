@@ -13,7 +13,7 @@ internal static class NativePassthrough
 {
     private const string Lib = "vrcft_mutation";
     private const uint AbiVersion = 1;
-    private const uint StatsSize = 48;
+    private const uint StatsSize = 56;
 
     private static volatile bool _disabled;
 
@@ -55,7 +55,7 @@ internal static class NativePassthrough
     [DllImport(Lib)] internal static extern int vrcft_pt_last_error(IntPtr h, byte[] buf, nuint cap);
 }
 
-/// <summary>Same layout as <c>PtStats</c> in passthrough.rs (48 bytes).</summary>
+/// <summary>Same layout as <c>PtStats</c> in passthrough.rs (56 bytes).</summary>
 [StructLayout(LayoutKind.Sequential)]
 internal struct NativePassthroughStats
 {

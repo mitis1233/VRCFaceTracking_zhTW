@@ -32,7 +32,7 @@ const EYE_RUN_GAP_MS: i64 = 1000;
 /// Windows `WSAEMSGSIZE`: datagram larger than the buffer; harmless for one packet.
 const WSAEMSGSIZE: i32 = 10040;
 
-/// Same layout as C# `NativePassthroughStats`. 48 bytes.
+/// Same layout as C# `NativePassthroughStats`. 56 bytes.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PtStats {
