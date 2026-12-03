@@ -30,7 +30,6 @@ public static class ServiceCollectionExtensions
             logging.AddDebug();
 #endif
             logging.AddProvider(new OutputPageLogProvider());
-            logging.AddProvider(new LogFileProvider());
             logging.AddProvider(logBuffer);
             logging.AddSentry(o =>
             {
