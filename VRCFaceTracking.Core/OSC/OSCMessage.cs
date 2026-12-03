@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using VRCFaceTracking.OSC;
 
@@ -20,6 +21,45 @@ public class OscMessage : IDisposable
     }
 
     private readonly Action<object> _valueSetter;
+
+    // 單一純量值（float/int/bool）的快速路徑：型別標記在建構時寫入一次，之後只改寫值欄位的 4 或 1 個位元組。
+    private readonly OscValueType _fastType;
+    private readonly int _fastOffset = -1;
+
+    /// <summary>
+    /// 等同 <c>Value = value</c>，但 float/int/bool 不裝箱、不呼叫 Marshal.StructureToPtr，執行期零配置。
+    /// 其他型別沿用原本的路徑。
+    /// </summary>
+    public void SetValue<T>(T value) where T : struct
+    {
+        if (_disposed || _meta.Value == IntPtr.Zero)
+        {
+            return;
+        }
+
+        if (_fastOffset >= 0)
+        {
+            if (typeof(T) == typeof(float) && _fastType == OscValueType.Float)
+            {
+                Marshal.WriteInt32(_meta.Value, _fastOffset, BitConverter.SingleToInt32Bits(Unsafe.As<T, float>(ref value)));
+                return;
+            }
+
+            if (typeof(T) == typeof(int) && _fastType == OscValueType.Int)
+            {
+                Marshal.WriteInt32(_meta.Value, _fastOffset, Unsafe.As<T, int>(ref value));
+                return;
+            }
+
+            if (typeof(T) == typeof(bool) && _fastType == OscValueType.Bool)
+            {
+                Marshal.WriteByte(_meta.Value, _fastOffset, Unsafe.As<T, bool>(ref value) ? (byte)1 : (byte)0);
+                return;
+            }
+        }
+
+        _valueSetter?.Invoke(value);
+    }
 
     public object Value
     {
@@ -69,6 +109,21 @@ public class OscMessage : IDisposable
                 oscValue.Value = value;
                 Marshal.StructureToPtr(oscValue, _meta.Value, false);
             };
+
+            // 先把整個結構（含型別標記）寫入一次，之後 SetValue 只需改寫值欄位。
+            Marshal.StructureToPtr(oscValue, _meta.Value, false);
+            var valueField = oscType.oscType switch
+            {
+                OscValueType.Float => nameof(OscValue.FloatValue),
+                OscValueType.Int => nameof(OscValue.IntValue),
+                OscValueType.Bool => nameof(OscValue.BoolValue),
+                _ => null,
+            };
+            if (valueField != null)
+            {
+                _fastType = oscType.oscType;
+                _fastOffset = (int)Marshal.OffsetOf<OscValue>(valueField);
+            }
         }
         else    // If we don't have the type, we assume it's a struct and serialize it using reflection
         {

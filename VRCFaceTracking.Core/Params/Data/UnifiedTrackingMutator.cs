@@ -47,9 +47,14 @@ public partial class UnifiedTrackingMutator : ObservableObject
 
         lock (_mutationsLock)
         {
-            foreach (var mutator in _mutations.Where(m => m.IsActive))
+            // 索引迴圈：避免每幀為 LINQ Where 與集合列舉器配置物件（語意不變，仍在鎖內依序執行）。
+            for (var i = 0; i < _mutations.Count; i++)
             {
-                mutator.MutateData(ref _inputBuffer);
+                var mutator = _mutations[i];
+                if (mutator.IsActive)
+                {
+                    mutator.MutateData(ref _inputBuffer);
+                }
             }
         }
 

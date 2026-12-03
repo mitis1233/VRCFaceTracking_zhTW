@@ -1,4 +1,5 @@
 using VRCFaceTracking.Core.Contracts;
+using VRCFaceTracking.Core.Library;
 using VRCFaceTracking.Core.Models;
 using VRCFaceTracking.Core.Models.ParameterDefinition;
 using VRCFaceTracking.Core.OSC;
@@ -70,8 +71,13 @@ public class ParameterSenderService
             return messages;
         }
 
-        var dropEye = _passthrough.ForwardEye && _passthrough.IsEyeActive;
-        var dropFace = _passthrough.ForwardFace && _passthrough.IsFaceActive;
+        // 該類別沒有載入任何本地模組時，本軟體自己的那一類資料只是預設值（例如眼睛睜開度 0 → 原生
+        // /tracking/eye/EyesClosedAmount 變成 1，VRChat 就會一直閉眼）。直輸模式啟用時一律不送，
+        // 這樣與「對方軟體直接輸出到 VRChat」的結果相同，不會被本軟體的預設值干擾。
+        var noEyeModule = UnifiedLibManager.EyeStatus == ModuleState.Uninitialized;
+        var noFaceModule = UnifiedLibManager.ExpressionStatus == ModuleState.Uninitialized;
+        var dropEye = noEyeModule || (_passthrough.ForwardEye && _passthrough.IsEyeActive);
+        var dropFace = noFaceModule || (_passthrough.ForwardFace && _passthrough.IsFaceActive);
         if (!dropEye && !dropFace)
         {
             return messages;

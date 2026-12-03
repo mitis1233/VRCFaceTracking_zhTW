@@ -155,10 +155,31 @@ public class Calibration : TrackingMutation
         _isActive = false;
     }
 
-    public override void Initialize(UnifiedTrackingData data) => calData ??= new();
+    // Rust 實作 (native/vrcft-mutation)；載入失敗或回報錯誤時改走下方的託管程式碼。
+    private NativeCalibration? _native;
+
+    public override void Initialize(UnifiedTrackingData data)
+    {
+        calData ??= new();
+        if (NativeMutation.IsAvailable)
+        {
+            _native ??= new NativeCalibration();
+            _native.SetState(calData);
+        }
+    }
 
     public override void MutateData(ref UnifiedTrackingData data)
     {
+        if (_native != null && NativeMutation.Enabled)
+        {
+            if (_native.TryProcess(continuousCalibration, calibrationBlend, data, calData, Logger))
+            {
+                return;
+            }
+
+            NativeMutation.Disable(Logger, nameof(Calibration));
+        }
+
         for (var i = 0; i < (int)UnifiedExpressions.Max; i++)
         {
             calData.Shapes[i].UpdateCalibration(currentValue: data.Shapes[i].Weight, 
@@ -188,5 +209,9 @@ public class Calibration : TrackingMutation
 #endif
 
     [MutationButton("重設校正")]
-    public void ClearData() => calData.Clear();
+    public void ClearData()
+    {
+        calData.Clear();
+        _native?.Clear();
+    }
 }

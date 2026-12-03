@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using VRCFaceTracking.Contracts.Services;
 using VRCFaceTracking.Core;
@@ -24,8 +24,11 @@ public static class ServiceCollectionExtensions
             logging.ClearProviders();
 
             logging.SetMinimumLevel(LogLevel.Debug);
+#if DEBUG
+            // WinExe 沒有主控台，Release 版加 Console / Debug 日誌只會在每行日誌（啟動時有上百行）白白多一次同步輸出
             logging.AddConsole();
             logging.AddDebug();
+#endif
             logging.AddProvider(new OutputPageLogProvider());
             logging.AddProvider(new LogFileProvider());
             logging.AddProvider(logBuffer);

@@ -66,12 +66,13 @@ public class BaseParam<T> : Parameter, IDisposable where T : struct
         get => (T)OscMessage.Value;
         set
         {
-            if (value.Equals(_lastValue))
+            // EqualityComparer 避免把 _lastValue 裝箱成 object（每個參數每幀一次配置）。
+            if (_lastValue.HasValue && EqualityComparer<T>.Default.Equals(value, _lastValue.Value))
             {
                 return;
             }
 
-            OscMessage.Value = value;
+            OscMessage.SetValue(value);
             _lastValue = value;
             Enqueue();
         }

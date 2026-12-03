@@ -13,6 +13,7 @@ public sealed class SendCoordinator(ParameterSenderService sender, ILogger<SendC
     private readonly HashSet<int> _required = new();
     private Timer? _timer;
     private int _emitting;
+    private Func<Task>? _emitWork;
 
     public void RegisterModule(int port)
     {
@@ -75,21 +76,24 @@ public sealed class SendCoordinator(ParameterSenderService sender, ILogger<SendC
             _fresh.Clear();
         }
 
-        Task.Run(async () =>
+        // 委派只建立一次：每次發送不再為 lambda 閉包配置物件。
+        Task.Run(_emitWork ??= EmitWorkAsync);
+    }
+
+    private async Task EmitWorkAsync()
+    {
+        try
         {
-            try
-            {
-                UnifiedTracking.UpdateDataSync();
-                await sender.FlushAsync(CancellationToken.None);
-            }
-            catch (Exception e)
-            {
-                logger.LogError(e, "OSC 傳送失敗");
-            }
-            finally
-            {
-                Volatile.Write(ref _emitting, 0);
-            }
-        });
+            UnifiedTracking.UpdateDataSync();
+            await sender.FlushAsync(CancellationToken.None);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "OSC 傳送失敗");
+        }
+        finally
+        {
+            Volatile.Write(ref _emitting, 0);
+        }
     }
 }

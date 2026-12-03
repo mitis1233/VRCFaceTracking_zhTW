@@ -15,7 +15,7 @@ public class OscSendService
     private readonly ILogger<OscSendService> _logger;
     private readonly IOscTarget _oscTarget;
 
-    private Socket _sendSocket;
+    private volatile Socket? _sendSocket;
     private readonly byte[] _sendBuffer = new byte[4096];
 
     private CancellationTokenSource _cts;
@@ -33,24 +33,34 @@ public class OscSendService
 
         _oscTarget.PropertyChanged += (_, args) =>
         {
-            if (args.PropertyName is not nameof(IOscTarget.OutPort))
+            if (args.PropertyName is not (nameof(IOscTarget.OutPort) or nameof(IOscTarget.DestinationAddress)))
             {
                 return;
             }
 
-            if (_oscTarget.OutPort == default)
-            {
-                return;
-            }
-
-            if (string.IsNullOrEmpty(_oscTarget.DestinationAddress) || !IPAddress.TryParse(_oscTarget.DestinationAddress, out var ipAddress))
-            {
-                _oscTarget.DestinationAddress = "127.0.0.1";
-                IPAddress.TryParse(_oscTarget.DestinationAddress, out ipAddress);
-            }
-
-            UpdateTarget(new IPEndPoint(ipAddress!, _oscTarget.OutPort));
+            RefreshTarget();
         };
+    }
+
+    /// <summary>
+    /// 依目前的 OSC 目標設定（位址 / 傳送連接埠）建立傳送連線。
+    /// 設定載入完成後必須主動呼叫一次：預設值和程式內建預設相同時不會觸發 PropertyChanged，
+    /// 若只靠事件，第一次啟動（沒有設定檔）就永遠不會建立連線。
+    /// </summary>
+    public void RefreshTarget()
+    {
+        if (_oscTarget.OutPort is < 1 or > 65535)
+        {
+            return;
+        }
+
+        if (string.IsNullOrEmpty(_oscTarget.DestinationAddress) || !IPAddress.TryParse(_oscTarget.DestinationAddress, out var ipAddress))
+        {
+            _oscTarget.DestinationAddress = "127.0.0.1";
+            IPAddress.TryParse(_oscTarget.DestinationAddress, out ipAddress);
+        }
+
+        UpdateTarget(new IPEndPoint(ipAddress!, _oscTarget.OutPort));
     }
 
     private void UpdateTarget(IPEndPoint endpoint)
@@ -85,7 +95,18 @@ public class OscSendService
             return;
         }
 
-        await _sendSocket.SendAsync(_sendBuffer[..nextByteIndex]);
+        // 目標尚未設定（還沒有輸出埠）或正在切換時，socket 可能為 null，直接略過這次傳送
+        var socket = _sendSocket;
+        if (socket == null) return;
+
+        try
+        {
+            await socket.SendAsync(_sendBuffer[..nextByteIndex]);
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or SocketException)
+        {
+            return;
+        }
         OnMessagesDispatched(1);
     }
 
@@ -105,11 +126,26 @@ public class OscSendService
             return;
         }
 
+        // 目標尚未設定（還沒有輸出埠）或正在切換時，socket 可能為 null，直接略過這一批
+        var socket = _sendSocket;
+        if (socket == null)
+        {
+            return;
+        }
+
         var index = 0;
         while (index < cbt.Length)
         {
             var length = await Task.Run(() => fti_osc.create_osc_bundle(_sendBuffer, cbt, cbt.Length, ref index), ct);
-            await _sendSocket.SendAsync(_sendBuffer[..length]);
+            try
+            {
+                await socket.SendAsync(_sendBuffer[..length]);
+            }
+            catch (Exception ex) when (ex is ObjectDisposedException or SocketException)
+            {
+                // socket 剛好被 UpdateTarget 關閉或目標無法連線，略過這一批
+                return;
+            }
         }
         OnMessagesDispatched(index);
     }

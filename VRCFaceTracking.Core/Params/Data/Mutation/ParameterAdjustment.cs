@@ -66,8 +66,61 @@ public class ParameterAdjustment : TrackingMutation
     float SetRange(ref float value, (float, float) ranges) => value = Range(value, ranges.Item1, ranges.Item2);
 
 
+    // Rust 實作 (native/vrcft-mutation)。範圍順序須與 native/vrcft-mutation/src/tables.rs 的群組順序一致。
+    private readonly float[] _nativeRanges = new float[66];
+
+    private bool TryMutateNative(ref UnifiedTrackingData data)
+    {
+        if (!NativeMutation.Enabled)
+        {
+            return false;
+        }
+
+        _nativeRanges[0] = eyeBrowRaiser.Item1; _nativeRanges[1] = eyeBrowRaiser.Item2;
+        _nativeRanges[2] = eyeBrowLower.Item1; _nativeRanges[3] = eyeBrowLower.Item2;
+        _nativeRanges[4] = eyeSquint.Item1; _nativeRanges[5] = eyeSquint.Item2;
+        _nativeRanges[6] = eyeWide.Item1; _nativeRanges[7] = eyeWide.Item2;
+        _nativeRanges[8] = cheekPuffSuck.Item1; _nativeRanges[9] = cheekPuffSuck.Item2;
+        _nativeRanges[10] = cheekSquint.Item1; _nativeRanges[11] = cheekSquint.Item2;
+        _nativeRanges[12] = jawOpen.Item1; _nativeRanges[13] = jawOpen.Item2;
+        _nativeRanges[14] = mouthClosed.Item1; _nativeRanges[15] = mouthClosed.Item2;
+        _nativeRanges[16] = jawX.Item1; _nativeRanges[17] = jawX.Item2;
+        _nativeRanges[18] = jawZ.Item1; _nativeRanges[19] = jawZ.Item2;
+        _nativeRanges[20] = lipFunnel.Item1; _nativeRanges[21] = lipFunnel.Item2;
+        _nativeRanges[22] = lipSuck.Item1; _nativeRanges[23] = lipSuck.Item2;
+        _nativeRanges[24] = lipPucker.Item1; _nativeRanges[25] = lipPucker.Item2;
+        _nativeRanges[26] = mouthOpener.Item1; _nativeRanges[27] = mouthOpener.Item2;
+        _nativeRanges[28] = mouthSmile.Item1; _nativeRanges[29] = mouthSmile.Item2;
+        _nativeRanges[30] = mouthFrown.Item1; _nativeRanges[31] = mouthFrown.Item2;
+        _nativeRanges[32] = mouthStretch.Item1; _nativeRanges[33] = mouthStretch.Item2;
+        _nativeRanges[34] = mouthTightener.Item1; _nativeRanges[35] = mouthTightener.Item2;
+        _nativeRanges[36] = mouthPress.Item1; _nativeRanges[37] = mouthPress.Item2;
+        _nativeRanges[38] = mouthX.Item1; _nativeRanges[39] = mouthX.Item2;
+        _nativeRanges[40] = mouthRaiser.Item1; _nativeRanges[41] = mouthRaiser.Item2;
+        _nativeRanges[42] = nose.Item1; _nativeRanges[43] = nose.Item2;
+        _nativeRanges[44] = noseSneer.Item1; _nativeRanges[45] = noseSneer.Item2;
+        _nativeRanges[46] = neck.Item1; _nativeRanges[47] = neck.Item2;
+        _nativeRanges[48] = tongueOut.Item1; _nativeRanges[49] = tongueOut.Item2;
+        _nativeRanges[50] = tongueMove.Item1; _nativeRanges[51] = tongueMove.Item2;
+        _nativeRanges[52] = tongueOther.Item1; _nativeRanges[53] = tongueOther.Item2;
+        _nativeRanges[54] = headRotationYaw.Item1; _nativeRanges[55] = headRotationYaw.Item2;
+        _nativeRanges[56] = headRotationPitch.Item1; _nativeRanges[57] = headRotationPitch.Item2;
+        _nativeRanges[58] = headRotationRoll.Item1; _nativeRanges[59] = headRotationRoll.Item2;
+        _nativeRanges[60] = headPositionX.Item1; _nativeRanges[61] = headPositionX.Item2;
+        _nativeRanges[62] = headPositionY.Item1; _nativeRanges[63] = headPositionY.Item2;
+        _nativeRanges[64] = headPositionZ.Item1; _nativeRanges[65] = headPositionZ.Item2;
+
+        return NativeMutation.vrcft_adjust_process(ref _nativeRanges[0],
+            ref data.Shapes[0], (nuint)data.Shapes.Length, ref data.Head) == 0;
+    }
+
     public override void MutateData(ref UnifiedTrackingData data)
     {
+        if (TryMutateNative(ref data))
+        {
+            return;
+        }
+
         SetRange(ref data.Shapes[(int)UnifiedExpressions.BrowInnerUpLeft], eyeBrowRaiser);
         SetRange(ref data.Shapes[(int)UnifiedExpressions.BrowInnerUpRight], eyeBrowRaiser);
         SetRange(ref data.Shapes[(int)UnifiedExpressions.BrowOuterUpLeft], eyeBrowRaiser);

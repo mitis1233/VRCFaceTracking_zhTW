@@ -56,6 +56,10 @@ public partial class MainWindow : Window
                 Height = Math.Max(_windowSettings.SavedHeight, MinHeight);
                 _restoredSize = true;
             }
+
+            // 「啟動最小化」開啟時，視窗顯示前就先設為最小化
+            if (_windowSettings.StartMinimized)
+                WindowState = WindowState.Minimized;
         }
         catch { }
 
@@ -133,6 +137,12 @@ public partial class MainWindow : Window
 
     private void OnWindowSettingsChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(WindowSettings.StartMinimized))
+        {
+            _ = SaveSettingsAsync();
+            return;
+        }
+
         if (e.PropertyName != nameof(WindowSettings.RememberSize)) return;
 
         // 剛打開開關時，先把目前大小記下來，之後就算程式異常結束也有紀錄

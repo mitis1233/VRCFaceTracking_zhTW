@@ -56,6 +56,13 @@ public partial class OscPassthroughSettings : ObservableObject
     [ObservableProperty]
     private bool _isActive;
 
+    /// <summary>
+    /// 設定頁的「直輸模式」區塊目前是否展開（不會儲存）。
+    /// 收闔時服務不會組狀態文字，節省效能；展開時才即時更新，方便除錯。
+    /// </summary>
+    [ObservableProperty]
+    private bool _isStatusExpanded;
+
     /// <summary>給使用者看的狀態文字（不會儲存）</summary>
     [ObservableProperty]
     private string _status = "未啟用";
@@ -67,7 +74,7 @@ public partial class OscPassthroughSettings : ObservableObject
         PropertyChanged += (_, args) =>
         {
             // 載入中、以及純執行期狀態的變更都不需要寫回設定檔
-            if (_isLoading || args.PropertyName is nameof(IsActive) or nameof(IsEyeActive) or nameof(IsFaceActive) or nameof(Status))
+            if (_isLoading || args.PropertyName is nameof(IsActive) or nameof(IsEyeActive) or nameof(IsFaceActive) or nameof(Status) or nameof(IsStatusExpanded))
             {
                 return;
             }

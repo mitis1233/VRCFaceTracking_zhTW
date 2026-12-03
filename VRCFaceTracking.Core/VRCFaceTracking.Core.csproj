@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>$(VftTargetFramework)</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>VRCFaceTracking.Core</RootNamespace>
     <IsRidAgnostic>false</IsRidAgnostic>
   </PropertyGroup>
@@ -40,4 +40,21 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+  <!--
+    Rust 原生變異模組 (native/vrcft-mutation)。
+    - 預設不編譯 Rust；加上 -p:VftBuildNative=true 會在建置前執行 cargo build（release 設定）。
+    - 只要 native/vrcft-mutation/target/release 底下有函式庫就會複製到輸出目錄。
+    - 執行期找不到或 ABI 不符時，自動改用原本的託管程式碼（見 NativeMutation.cs）。
+  -->
+  <PropertyGroup>
+    <VrcftNativeDir>$(MSBuildThisFileDirectory)..\native\vrcft-mutation\</VrcftNativeDir>
+  </PropertyGroup>
+  <Target Name="IncludeVrcftMutationNative" BeforeTargets="AssignTargetPaths">
+    <Exec Condition="'$(VftBuildNative)' == 'true'" Command="cargo build --release --manifest-path &quot;$(VrcftNativeDir)Cargo.toml&quot;" />
+    <ItemGroup>
+      <Content Include="$(VrcftNativeDir)target\release\vrcft_mutation.dll" Link="vrcft_mutation.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(VrcftNativeDir)target\release\vrcft_mutation.dll')" />
+      <Content Include="$(VrcftNativeDir)target\release\libvrcft_mutation.so" Link="libvrcft_mutation.so" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(VrcftNativeDir)target\release\libvrcft_mutation.so')" />
+      <Content Include="$(VrcftNativeDir)target\release\libvrcft_mutation.dylib" Link="libvrcft_mutation.dylib" CopyToOutputDirectory="PreserveNewest" Condition="Exists('$(VrcftNativeDir)target\release\libvrcft_mutation.dylib')" />
+    </ItemGroup>
+  </Target>
 </Project>

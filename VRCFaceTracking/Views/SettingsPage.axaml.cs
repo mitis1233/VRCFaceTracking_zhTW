@@ -34,6 +34,13 @@ public partial class SettingsPage : UserControl
         }
     }
 
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        // 離開設定頁時視同收闔，避免背景繼續刷新直輸狀態文字
+        ViewModel.OscPassthrough.IsStatusExpanded = false;
+        base.OnDetachedFromVisualTree(e);
+    }
+
     private void ThemeCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (ThemeCombo.SelectedItem is not ComboBoxItem item) return;

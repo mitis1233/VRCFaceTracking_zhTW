@@ -23,7 +23,8 @@ public partial class OscQueryService(
     OscRecvService recvService,
     ILocalSettingsService settingsService,
     HttpHandler httpHandler,
-    IDispatcherService dispatcherService)
+    IDispatcherService dispatcherService,
+    OscSendService sendService)
     : ObservableObject
 {
     [ObservableProperty] private IAvatarInfo _avatarInfo = new NullAvatarDef("載入中…", "Loading...");
@@ -41,6 +42,9 @@ public partial class OscQueryService(
         recvService.OnMessageReceived = HandleNewMessage;
 
         await settingsService.Load(oscTarget);
+
+        // 設定載入完成，依實際設定（預設傳送連接埠 9000）建立傳送連線
+        sendService.RefreshTarget();
 
         (bool listenerSuccess, bool senderSuccess) result = (false, false);
 

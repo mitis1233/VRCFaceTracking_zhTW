@@ -27,6 +27,11 @@ public partial class WindowSettings : ObservableObject
     [property: SavedSetting("WindowSavedHeight", 0.0)]
     private double _savedHeight;
 
+    /// <summary>是否在啟動時最小化視窗</summary>
+    [ObservableProperty]
+    [property: SavedSetting("WindowStartMinimized", false)]
+    private bool _startMinimized;
+
     public WindowSettings(ILocalSettingsService localSettingsService)
     {
         _localSettingsService = localSettingsService;

@@ -1,0 +1,23 @@
+[package]
+name = "vrcft-mutation"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Rust port of VRCFaceTracking's per-frame mutation hot path (Calibration, ParameterAdjustment, Filter, Correctors) behind a C ABI"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "vrcft_mutation"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"   # ffi.rs catches panics and returns an error code; the C# side then falls back to managed code
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

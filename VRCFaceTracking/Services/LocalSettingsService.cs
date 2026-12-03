@@ -189,6 +189,9 @@ public class LocalSettingsService : ILocalSettingsService
         var type = instance.GetType();
         var properties = type.GetProperties();
         
+        // 先全部讀完，再一次同步套用，套用期間不允許物件把半成品存回檔案
+        var loaded = new List<(System.Reflection.PropertyInfo Property, object? Value)>();
+
         foreach (var property in properties)
         {
             var attributes = property.GetCustomAttributes(typeof(SavedSettingAttribute), false);
@@ -213,7 +216,15 @@ public class LocalSettingsService : ILocalSettingsService
                 convertedSetting = defaultValue;
             }
 
-            property.SetValue(instance, convertedSetting);
+            loaded.Add((property, convertedSetting));
+        }
+
+        using (SettingsLoadScope.Begin())
+        {
+            foreach (var (property, value) in loaded)
+            {
+                property.SetValue(instance, value);
+            }
         }
     }
 

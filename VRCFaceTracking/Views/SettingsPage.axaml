@@ -49,6 +49,7 @@
 
             <ui:SettingsExpander
                 Header="直輸模式"
+                IsExpanded="{Binding OscPassthrough.IsStatusExpanded, Mode=TwoWay}"
                 Description="讓其他軟體把 OSC 資料送進本軟體，再由本軟體統一輸出，避免兩套軟體搶同一個連接埠。">
                 <ToggleSwitch
                     IsChecked="{Binding OscPassthrough.Enabled, Mode=TwoWay}"
@@ -228,6 +229,17 @@
                         <ui:SettingsExpanderItem.Footer>
                             <ToggleSwitch
                                 IsChecked="{Binding WindowSettings.RememberSize, Mode=TwoWay}"
+                                OffContent=""
+                                OnContent="" />
+                        </ui:SettingsExpanderItem.Footer>
+                    </ui:SettingsExpanderItem>
+
+                    <ui:SettingsExpanderItem
+                        Content="啟動最小化"
+                        Description="開啟後，程式啟動時會自動最小化。">
+                        <ui:SettingsExpanderItem.Footer>
+                            <ToggleSwitch
+                                IsChecked="{Binding WindowSettings.StartMinimized, Mode=TwoWay}"
                                 OffContent=""
                                 OnContent="" />
                         </ui:SettingsExpanderItem.Footer>

@@ -44,8 +44,32 @@ public class Correctors : TrackingMutation
     
     private void BlendUnifiedExpressionParams(ref UnifiedTrackingData data, UnifiedExpressions leftExpression, UnifiedExpressions rightExpression) => BlendOpposingParams(ref data.Shapes[(int)leftExpression].Weight, ref data.Shapes[(int)rightExpression].Weight);
     
+    // Rust 實作 (native/vrcft-mutation)；載入失敗或回報錯誤時改走下方的託管程式碼。
+    private NativeCorrectorsConfig _nativeConfig;
+
+    private bool TryMutateNative(ref UnifiedTrackingData data)
+    {
+        if (!NativeMutation.Enabled)
+        {
+            return false;
+        }
+
+        _nativeConfig.MouthClosedFix = mouthClosedFix ? (byte)1 : (byte)0;
+        _nativeConfig.LipSuckFix = lipSuckFix ? (byte)1 : (byte)0;
+        _nativeConfig.EyeLookSymmetrize = eyeLookSymmetrize ? (byte)1 : (byte)0;
+        _nativeConfig.EyeLidBlend = eyeLidBlend;
+
+        return NativeMutation.vrcft_correctors_process(ref _nativeConfig,
+            ref data.Shapes[0], (nuint)data.Shapes.Length, ref data.Eye.Left, ref data.Eye.Right) == 0;
+    }
+
     public override void MutateData(ref UnifiedTrackingData data)
     {
+        if (TryMutateNative(ref data))
+        {
+            return;
+        }
+
         if (mouthClosedFix)
         {
             data.Shapes[(int)UnifiedExpressions.MouthClosed].Weight =

@@ -107,8 +107,21 @@ public class Filter : TrackingMutation
         }
     }
 
+    // Rust 實作 (native/vrcft-mutation)；載入失敗或回報錯誤時改走下方的託管程式碼。
+    private readonly NativeFilter? _native = NativeMutation.IsAvailable ? new NativeFilter() : null;
+
     public override void MutateData(ref UnifiedTrackingData data)
     {
+        if (_native != null && NativeMutation.Enabled)
+        {
+            if (_native.TryProcess(minCutoff, beta, dCutoff, data))
+            {
+                return;
+            }
+
+            NativeMutation.Disable(Logger, nameof(Filter));
+        }
+
         for (int i = 0; i < (int)UnifiedExpressions.Max; i++)
             data.Shapes[i].Weight = shapes[i].Filter(data.Shapes[i].Weight);
 
